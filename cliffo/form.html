@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .box { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: #1e88e5; color: white; border: none; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>Delivery Details</h2>
+    <form id="orderForm">
+        <input type="text" id="name" placeholder="Full Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="tel" id="phone" placeholder="Phone" required>
+        <textarea id="address" placeholder="Home Address" required></textarea>
+        <select id="state" required>
+            <option value="">-- Select State --</option>
+            <option value="lagos">Lagos (₦4,000)</option>
+            <option value="other">Other States (₦7,000)</option>
+        </select>
+        <button type="submit" id="subBtn">PLACE ORDER</button>
+    </form>
+</div>
+<script> const BASE_URL = ""; </script>
+
+<script>
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("subBtn");
+        btn.disabled = true;
+
+        const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+        const fee = document.getElementById("state").value === "lagos" ? 4000 : 7000;
+        const oId = "ORD-" + Math.floor(1000000000000 + Math.random() * 9000000000000);
+
+        // Exact Abigirl Structure
+        const orderData = {
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value,
+            address: document.getElementById("address").value,
+            cartText: cart.map(i => `${i.name} × ${i.quantity} — ₦${i.price * i.quantity}`).join("\n"),
+            total: subtotal,
+            delVal: fee.toString(),
+            totalS: subtotal + fee,
+            orderId: oId,
+            date: new Date().toLocaleDateString(),
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            timestamp: new Date().toLocaleString()
+        };
+
+        try {
+            const res = await fetch("/cart", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderData)
+            });
+            if (res.ok) {
+                localStorage.removeItem("cart");
+                window.location.href = `checkout.html?orderId=${oId}`;
+            }
+        } catch (err) { alert("Server error!"); btn.disabled = false; }
+    });
+</script>
+</body>
+</html>
