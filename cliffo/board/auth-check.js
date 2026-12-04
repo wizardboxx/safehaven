@@ -13,7 +13,7 @@ async function checkSessionAndLoadProfile() {
 
   // 3. Fetch data matching the saved email
   try {
-    const res = await fetch("http://localhost:3000/sales.json");
+    const res = await fetch("https://safehavenfinance.onrender.com/sales.json");
     const allUsers = await res.json();
     const userData = allUsers.find(user => user.email.toLowerCase() === savedEmail.toLowerCase());
 

@@ -20,7 +20,7 @@ if (authenticated) {
 
 async function authentication(email, password) {
   try {
-    const res = await fetch("http://localhost:3000/sales.json");
+    const res = await fetch("https://safehavenfinance.onrender.com/sales.json");
     const data = await res.json(); 
     
     const userFound = data.find(user => 

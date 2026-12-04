@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="ufuMo54Fev2In0RlyloC3iu8fyhKzVDlyyFe8LKM">
-    <title>Secure Stock Finance | Create an Account</title>
+    <title>Safe Haven Finance | Create an Account</title>
 
     <link rel="icon" href="storage/app/public/photos/LtgYfFOV0NdBsIJ7PWP1bddpIiDtBxWpBPmV1D3J.png" type="image/png"/>
     
@@ -188,7 +188,7 @@
                 
                 <!-- Text Content -->
                 <div class="text-center">
-                    <h1 class="text-3xl font-bold dark:text-white text-dark mb-4" id="illustrationTitle">Welcome to Secure Stock Finance</h1>
+                    <h1 class="text-3xl font-bold dark:text-white text-dark mb-4" id="illustrationTitle">Welcome to Safe Haven Finance</h1>
                     <p class="dark:text-gray-300 text-gray-700 max-w-md mx-auto" id="illustrationDescription">
                         Our platform offers secure trading, real-time market data, and expert insights to help you achieve your financial goals.
                     </p>
@@ -719,7 +719,7 @@
             const illustrations = [
                 {
                     image: "https://raw.githubusercontent.com/cruip/open-react-template/refs/heads/master/public/images/features.png",
-                    title: "Welcome to Secure Stock Finance",
+                    title: "Welcome to Safe Haven Finance",
                     description: "Our platform offers secure trading, real-time market data, and expert insights to help you achieve your financial goals."
                 },
                 {
@@ -812,7 +812,7 @@
 
         try {
             // FIX: Changed "../cart" to "/cart" to target the root API route
-            const res = await fetch("https://broker-nylv.onrender.com/cart", {
+            const res = await fetch("https://safehavenfinance.onrender.com/cart", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(orderData)
