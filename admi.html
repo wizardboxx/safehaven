@@ -60,7 +60,7 @@
                             <i style="margin-right: 90px;" class="fa-solid fa-gear"></i>
                             </div>
                             <div>
-                            <img src="../cliffo/assets/images/logo1.png" alt="" style="width: 90px;height: 80px;position: absolute;top: 9;right: 39;">
+                            <img src="../safe/assets/images/logo1.png" alt="" style="width: 90px;height: 80px;position: absolute;top: 9;right: 39;">
                           </div>
    
                         </div>
@@ -360,7 +360,7 @@
                     <div id="">
                       <div style="display:flex;flex-direction: row;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 70px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 70px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 25px 300px 25px 300px; ">
                             
@@ -1025,7 +1025,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/phone/${id}`, {
+    await fetch(`/safe/phone/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1038,7 +1038,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/computer/${id}`, {
+    await fetch(`/safe/computer/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1051,7 +1051,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/accessories/${id}`, {
+    await fetch(`/safe/accessories/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1064,7 +1064,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/electronics/${id}`, {
+    await fetch(`/safe/electronics/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1077,7 +1077,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/electrical/${id}`, {
+    await fetch(`/safe/electrical/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1090,7 +1090,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/chandelier/${id}`, {
+    await fetch(`/safe/chandelier/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1103,7 +1103,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/buildingmat/${id}`, {
+    await fetch(`/safe/buildingmat/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1115,7 +1115,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/otherpi/${id}`, {
+    await fetch(`/safe/otherpi/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1127,7 +1127,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/otherp/${id}`, {
+    await fetch(`/safe/otherp/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1140,7 +1140,7 @@ async function prodUp() {
     }
 
 
-    await fetch(`/cliffo/appliance/${id}`, {
+    await fetch(`/safe/appliance/${id}`, {
         method: "PUT",
         body: fd
     })
@@ -1159,7 +1159,7 @@ async function prodUp() {
 <script>
     async function crodUp(){
         const id = await document.getElementById("id").value;
-        await fetch(`/cliffo/computer/${id}`, {
+        await fetch(`/safe/computer/${id}`, {
             method: "PUT",
             headers: {"Content-Type" : "application/json"},
             body: JSON.stringify({
@@ -1562,7 +1562,7 @@ const main8 = document.getElementById('main8');
 
 
     async function hmMod(){
-        const res = await fetch("/cliffo/otherp");
+        const res = await fetch("/safe/otherp");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Home Products"
@@ -1576,7 +1576,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -1641,7 +1641,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -1710,7 +1710,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function otMod(){
-        const res = await fetch("/cliffo/otherpi");
+        const res = await fetch("/safe/otherpi");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Other Category"
@@ -1724,7 +1724,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -1789,7 +1789,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -1859,7 +1859,7 @@ const main8 = document.getElementById('main8');
     }
 
     async function haMod(){
-        const res = await fetch("/cliffo/appliance");
+        const res = await fetch("/safe/appliance");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Home Appliance"
@@ -1873,7 +1873,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -1938,7 +1938,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2007,7 +2007,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function eticalMod(){
-        const res = await fetch("/cliffo/electrical");
+        const res = await fetch("/safe/electrical");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Electricals"
@@ -2021,7 +2021,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2086,7 +2086,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2155,7 +2155,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function enicMod(){
-        const res = await fetch("/cliffo/electronics");
+        const res = await fetch("/safe/electronics");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Electronics"
@@ -2169,7 +2169,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2234,7 +2234,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2303,7 +2303,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function accMod(){
-        const res = await fetch("/cliffo/accessories");
+        const res = await fetch("/safe/accessories");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Accessories"
@@ -2317,7 +2317,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2382,7 +2382,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2451,7 +2451,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function bmMod(){
-        const res = await fetch("/cliffo/buildingmat");
+        const res = await fetch("/safe/buildingmat");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Building Materials"
@@ -2465,7 +2465,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2530,7 +2530,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2599,7 +2599,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function chandMod(){
-        const res = await fetch("/cliffo/chandelier");
+        const res = await fetch("/safe/chandelier");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Chanderliers"
@@ -2613,7 +2613,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2678,7 +2678,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2746,7 +2746,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function phoMod(){
-        const res = await fetch("/cliffo/phone");
+        const res = await fetch("/safe/phone");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Phones"
@@ -2760,7 +2760,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2825,7 +2825,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
@@ -2896,7 +2896,7 @@ const main8 = document.getElementById('main8');
         side2.classList.remove('active');    
     }
     async function comMod(){
-        const res = await fetch("/cliffo/computer");
+        const res = await fetch("/safe/computer");
         const data = await res.json();
 
         document.getElementById("catt").innerText = "Computers"
@@ -2910,7 +2910,7 @@ const main8 = document.getElementById('main8');
 
             divv.innerHTML = `
             <div class="pscat" data-id="${dataa.id}" data-name="${dataa.pName}" data-brand="${dataa.pBrand}" data-prize="${dataa.prize}" data-about="${dataa.about}" data-desc="${dataa.desc}" data-desc2="${dataa.desc2}" data-review="${dataa.rView}" data-image="${dataa.imageUrl}">
-            <div class="pscat1"><img src="../cliffo/${dataa.imageUrl}"></div>
+            <div class="pscat1"><img src="../safe/${dataa.imageUrl}"></div>
             <div class="pscat2">${dataa.pBrand}</div>
             <div class="pscat3">${dataa.pName}</div>
             <div class="pscat4">${dataa.pModel}</div>
@@ -2975,7 +2975,7 @@ const main8 = document.getElementById('main8');
                     <div id="" style="max-height:400px;">
                       <div style="display:flex;flex-direction: row;margin-bottom:2px;width: 96%;align-items: center;justify-content: center;">
                         <div style="width: 40%; word-wrap: break-word;display: flex;flex-direction: column; align-items: center;justify-content: center;">
-                            <img src="../cliffo/${image}" alt="" style="height: 47px;width: 60px;">
+                            <img src="../safe/${image}" alt="" style="height: 47px;width: 60px;">
                         </div>
                         <div style="width: 50%;display: flex;flex-direction: column;margin: 0px 150px 0px 150px; ">
                             
