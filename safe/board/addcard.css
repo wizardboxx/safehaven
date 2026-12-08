@@ -1,0 +1,243 @@
+/* ==========================================================================
+   CryptoVault - Balanced Dynamic Credit Card Registration Interface Styles
+   ========================================================================== */
+
+.add-card-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 420px !important;
+    gap: 24px !important;
+    margin-bottom: 24px !important;
+    align-items: stretch !important;
+}
+
+.form-input-box {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.input-label-tag {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.field-element-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field-element-wrapper input {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.field-element-wrapper input:focus {
+    border-color: var(--accent-copper);
+}
+
+.inline-fields-row {
+    display: flex !important;
+    gap: 16px !important;
+    width: 100%;
+}
+
+.half-width {
+    flex: 1;
+}
+
+.card-save-action-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent-gradient);
+    color: #1c1c1e;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    margin-top: 12px;
+}
+
+.card-save-action-btn:hover {
+    opacity: 0.95;
+}
+
+/* ========================================
+   Interactive Card Preview Mechanics
+   ======================================== */
+.interactive-card-preview-area {
+    perspective: 1000px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+}
+
+.payment-card-flipper {
+    width: 100%;
+    max-width: 360px;
+    height: 220px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.payment-card-flipper.flipped {
+    transform: rotateY(180deg);
+}
+
+.payment-card-side {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    padding: 24px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 32px var(--shadow, rgba(0,0,0,0.3));
+}
+
+/* Front Card Design Layer matching copper accents color rule specs */
+.face-front {
+    background: linear-gradient(135deg, #2c2520 0%, #1c1815 100%);
+    border: 1px solid rgba(184, 115, 51, 0.2);
+}
+
+.card-branding-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-chip-element {
+    width: 44px;
+    height: 32px;
+    background: linear-gradient(135deg, #daa57a 0%, #b87333 100%);
+    border-radius: 6px;
+    opacity: 0.8;
+}
+
+.card-network-logo {
+    font-size: 20px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--accent-copper, #b87333);
+}
+
+.card-number-display {
+    font-size: 21px;
+    font-family: monospace;
+    letter-spacing: 2px;
+    color: #ffffff;
+    margin: 20px 0;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    white-space: nowrap;
+}
+
+.card-meta-data-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.card-meta-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.right-aligned {
+    text-align: right;
+    align-items: flex-end;
+}
+
+.meta-small-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text-muted, #8a8a8f);
+    margin-bottom: 4px;
+}
+
+.meta-bold-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+/* Back Card Design Layer */
+.face-back {
+    background: linear-gradient(135deg, #1c1815 0%, #120f0d 100%);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transform: rotateY(180deg);
+    padding: 24px 0;
+    justify-content: flex-start;
+}
+
+.card-magnetic-strip {
+    width: 100%;
+    height: 40px;
+    background-color: #111111;
+    margin-bottom: 20px;
+}
+
+.card-signature-box {
+    width: 80%;
+    height: 36px;
+    background-color: #ffffff;
+    margin: 0 auto 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+    box-sizing: border-box;
+}
+
+.cvv-blackout-text {
+    font-family: monospace;
+    font-size: 16px;
+    color: #111111;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.card-security-disclaimer {
+    font-size: 9px;
+    color: var(--text-muted, #8a8a8f);
+    line-height: 1.4;
+    padding: 0 24px;
+    text-align: center;
+}
+
+.copyright-footer-reset {
+    margin-top: 40px !important;
+    text-align: center !important;
+    color: var(--text-muted, #8a8a8f) !important;
+    font-size: 13px !important;
+}
+
+/* ========================================
+   Mobile System Adaptation Breakpoints
+   ======================================== */
+@media (max-width: 1024px) {
+    .add-card-grid {
+        grid-template-columns: 1fr !important;
+    }
+}

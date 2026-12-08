@@ -1,0 +1,684 @@
+/* ==========================================================================
+   CryptoVault - Complete Dashboard Panel & Deposit System Stylesheet
+   ========================================================================== */
+
+/* ========================================
+   Header Styling Modules
+   ======================================== */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.header-subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background-color: var(--bg-card);
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s ease;
+}
+
+.header-search:focus-within {
+    border-color: var(--accent-copper);
+}
+
+.header-search svg {
+    color: var(--text-muted);
+}
+
+.header-search input {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    width: 180px;
+    font-family: inherit;
+}
+
+.header-search input::placeholder {
+    color: var(--text-muted);
+}
+
+.header-search input:focus {
+    outline: none;
+}
+
+.notification-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.notification-btn:hover {
+    background-color: var(--bg-card-hover);
+    color: var(--text-primary);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 20px;
+    height: 20px;
+    background: var(--accent-gradient);
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    color: #1c1c1e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 8px 8px;
+    background-color: var(--bg-card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.user-menu:hover {
+    border-color: var(--accent-copper);
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    background: var(--accent-gradient);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1c1c1e;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.user-role {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ========================================
+   Core Workspace Layout
+   ======================================== */
+.content-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.content-left {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.content-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ========================================
+   Action Controls & Sub-headers
+   ======================================== */
+.view-all {
+    font-size: 14px;
+    color: var(--accent-copper);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.view-all:hover {
+    color: var(--accent-copper-light);
+}
+
+.add-btn {
+    padding: 6px 14px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.add-btn:hover {
+    border-color: var(--accent-copper);
+    color: var(--accent-copper);
+}
+
+/* ========================================
+   Unified Deposit Layout System
+   ======================================== */
+.deposit-flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.crypto-selector-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.crypto-select-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.crypto-select-card:hover {
+    border-color: var(--accent-copper);
+    background-color: var(--bg-card-hover);
+}
+
+.crypto-select-card.active {
+    border-color: var(--accent-copper);
+    background-color: rgba(184, 115, 51, 0.08);
+    box-shadow: 0 0 0 1px var(--accent-copper);
+}
+
+.crypto-select-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.crypto-select-icon.btc { background-color: #f7931a; }
+.crypto-select-icon.eth { background-color: #627eea; }
+.crypto-select-icon.usdt { background-color: #26a17b; }
+.crypto-select-icon.sol { background-color: #14f195; color: #1c1c1e; }
+
+.crypto-select-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.crypto-select-ticker {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.custom-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.custom-input-wrapper input, 
+.custom-input-wrapper select {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.custom-input-wrapper select {
+    cursor: pointer;
+    appearance: none;
+}
+
+.custom-input-wrapper input:focus, 
+.custom-input-wrapper select:focus {
+    border-color: var(--accent-copper);
+}
+
+.input-suffix {
+    position: absolute;
+    right: 16px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent-copper);
+    pointer-events: none;
+}
+
+.value-estimation-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.payment-notice-box {
+    background-color: rgba(184, 115, 51, 0.05);
+    border: 1px dashed var(--accent-copper);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+}
+
+.payment-notice-icon {
+    color: var(--accent-copper);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.payment-notice-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   QR Frame Data Visual Components
+   ======================================== */
+.qr-card-flex {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px 24px;
+}
+
+.qr-wrapper-box {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    background-color: #ffffff;
+    padding: 14px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px var(--shadow);
+}
+
+.qr-svg-element {
+    width: 100%;
+    height: 100%;
+}
+
+.network-badge {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-copper);
+    margin-bottom: 24px;
+}
+
+.address-box-wrapper {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 24px 0 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.address-string {
+    font-size: 13px;
+    color: var(--text-primary);
+    word-break: break-all;
+    text-align: left;
+    font-family: monospace;
+    user-select: all;
+}
+
+.address-copy-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.address-copy-btn:hover {
+    color: var(--accent-copper);
+}
+
+.deposit-meta-row {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.deposit-meta-row strong {
+    color: var(--text-primary);
+}
+
+/* ========================================
+   Lists & Log Output Panels
+   ======================================== */
+.transactions-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.transactions-card,
+.movers-card,
+.watchlist-card {
+    /* Equal flex parameters */
+}
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.transaction-item:last-child {
+    border-bottom: none;
+}
+
+.transaction-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.transaction-icon.buy, 
+.transaction-icon.deposit {
+    background-color: rgba(107, 142, 107, 0.2);
+    color: var(--gain);
+}
+
+.transaction-icon.sell,
+.transaction-icon.withdraw {
+    background-color: rgba(194, 120, 120, 0.2);
+    color: var(--loss);
+}
+
+.transaction-icon.transfer,
+.transaction-icon.stake {
+    background-color: rgba(184, 115, 51, 0.2);
+    color: var(--accent-copper);
+}
+
+.transaction-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.transaction-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.transaction-date {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.transaction-amount {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.transaction-amount.positive {
+    color: var(--gain);
+}
+
+.transaction-amount.negative {
+    color: var(--loss);
+}
+
+/* ========================================
+   Global Component Architecture Structural Additions
+   ======================================== */
+.copyright-footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.margin-top-large { 
+    margin-top: 24px; 
+}
+
+.margin-top-small { 
+    margin-top: 8px; 
+}
+
+.margin-bottom-small { 
+    margin-bottom: 4px; 
+}
+
+/* ========================================
+   Responsive Media Breakpoints
+   ======================================== */
+@media (max-width: 1400px) {
+    .content-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .content-right {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .stat-card {
+        flex: 1;
+        min-width: calc(50% - 8px);
+    }
+
+    .transactions-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .watchlist-card {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 1200px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1024px) {
+    .header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+    }
+
+    .header-right {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .header-search {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .header-search input {
+        width: 100%;
+    }
+
+    .bottom-row {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        min-width: 100%;
+    }
+
+    .transactions-row {
+        grid-template-columns: 1fr;
+    }
+
+    .watchlist-card {
+        grid-column: 1;
+    }
+
+    .deposit-flow-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .user-info {
+        display: none;
+    }
+
+    .donut-chart-container {
+        flex-direction: column;
+    }
+}
+/* Ensure proper layering and transition animations for mobile devices */
+@media (max-width: 1024px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -280px; /* Hidden offscreen by default */
+        width: 280px;
+        height: 100vh;
+        z-index: 999;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar.active {
+        left: 0; /* Slides into view when active class applies */
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+}
+
+

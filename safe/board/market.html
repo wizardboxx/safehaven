@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markets – Global Leader Of Financial Investments</title>
+    <script>
+        // Load theme immediately to prevent flash of unstyled theme
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } catch (err) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/templatemo-crypto-style.css">
+    <link rel="stylesheet" href="css/templatemo-crypto-dashboard.css">
+    <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
+    <link rel="icon" type="image/png" href="ico.png">
+    <style>
+        /* Prevent horizontal page overflow on mobile and tablet viewports */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .main-content,
+        .card,
+        .market-stat,
+        .search-box,
+        .filter-tabs {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        /* Responsive tablet & medium screen adjustments */
+        @media (max-width: 1024px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+                margin-bottom: 20px;
+            }
+
+            .header-right {
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .header-search {
+                flex: 1 1 200px;
+                width: 100%;
+            }
+
+            .market-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+                margin-bottom: 20px;
+            }
+
+            .content-grid,
+            .transactions-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 16px;
+            }
+        }
+
+        /* Responsive mobile phone adjustments */
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header-subtitle {
+                font-size: 14px;
+            }
+
+            .user-menu {
+                padding: 6px 10px 6px 6px;
+            }
+
+            .user-avatar {
+                width: 34px;
+                height: 34px;
+                font-size: 12px;
+            }
+
+            .market-stats {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .market-stat {
+                padding: 16px;
+            }
+
+            .market-stat-value {
+                font-size: 20px;
+            }
+
+            .search-filters {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .search-box {
+                min-width: 0;
+                width: 100%;
+                padding: 10px 14px;
+            }
+
+            .filter-tabs {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                gap: 6px;
+                padding-bottom: 4px;
+            }
+
+            .filter-tab {
+                flex: 0 0 auto;
+                padding: 8px 12px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+
+            .card-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 16px;
+            }
+
+            .card-title {
+                font-size: 17px;
+            }
+
+            .market-table th,
+            .market-table td {
+                padding: 10px 8px;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+            .coin-cell {
+                gap: 8px;
+            }
+
+            .coin-cell .coin-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 10px !important;
+                flex-shrink: 0;
+            }
+
+            .watchlist-item {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .watchlist-data {
+                margin-left: auto;
+                margin-right: 0;
+            }
+
+            .mover-item {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .mover-data {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-left: auto;
+                text-align: right;
+            }
+
+            #orderModal > .card {
+                padding: 18px;
+            }
+
+            #orderModal .btn-group {
+                flex-direction: row;
+                gap: 10px;
+                margin-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="dashboard">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon" id="sidebar-avatar"></div>
+                <span class="logo-text" id="come"></span>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-label">Main Menu</div>
+                <a href="index.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="markets.html" class="nav-item active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Markets
+                </a>
+                <a href="wallet.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                        <line x1="1" y1="10" x2="23" y2="10"/>
+                    </svg>
+                    Wallet
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-label">Account</div>
+                <a href="settings.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l-.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l-.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <div class="theme-toggle-label">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        Light Mode
+                    </div>
+                    <div class="theme-switch" id="themeSwitch"></div>
+                </div>
+                <button class="logout-btn" onclick="window.location.href='../index.html'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <h1>Markets</h1>
+                    <p class="header-subtitle" id="welcome">Welcome back! <b>Josh</b></p>
+                </div>
+                <div class="header-right">
+                    <div class="header-search">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="search" id="headerSearch" placeholder="Search ticker or name...">
+                    </div>
+                    <button class="notification-btn" onclick="openOrderModal('AAPL')" aria-label="Order Desk">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 01-3.46 0"/>
+                        </svg>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="user-menu">
+                        <div class="user-avatar" id="main-profile-avatar"></div>
+                        <div class="user-info">
+                            <span class="user-name" id="welcome-name">Josh Ross</span>
+                            <span class="user-role">Pro Trader</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <!-- Watchlist & Auto-Trade Row -->
+            <div class="transactions-row">
+                <div class="card watchlist-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Watchlist</h2>
+                        <button class="add-btn" onclick="setMarketFilter('watchlist')">View All</button>
+                    </div>
+                    <div class="watchlist" id="watchlistContainer"></div>
+                </div>
+
+                <div class="card movers-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Auto-Trade</h2>
+                        <div class="movers-tabs">
+                            <button class="movers-tab active">Min $1,000</button>
+                        </div>
+                    </div>
+                    <div class="movers-list" id="autoTradeList"></div>
+                </div>
+            </div>
+
+
+            <br>
+       
+           
+
+           
+
+            <!-- Market Stats -->
+            <div class="market-stats">
+                <div class="market-stat">
+                    <div class="market-stat-label">Total Balance</div>
+                    <div class="market-stat-value" id="Tamount">$84,254.32</div>
+                    <div class="market-stat-change positive">+12.5% this month</div>
+                </div>
+                <div class="market-stat">
+                    <div class="market-stat-label">Total Profit</div>
+                    <div class="market-stat-value" id="Tintrest">$12,847.00</div>
+                    <div class="market-stat-change positive">+8.2% vs last week</div>
+                </div>
+                <div class="market-stat">
+                    <div class="market-stat-label">Total Invested</div>
+                    <div class="market-stat-value" id="Tinvest">$0.00</div>
+                    <div class="market-stat-change positive">Auto-Trade from $1,000</div>
+                </div>
+                <div class="market-stat">
+                    <div class="market-stat-label">24h Volatility Index</div>
+                    <div class="market-stat-value">14.28</div>
+                    <div class="market-stat-change positive">Constructive Momentum</div>
+                </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="search-filters">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="search" id="marketSearch" placeholder="Search equities, indices, FX, or analytics...">
+                </div>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all" onclick="setMarketFilter('all')">All Markets</button>
+                    <button class="filter-tab" data-filter="stock" onclick="setMarketFilter('stock')">Equities</button>
+                    <button class="filter-tab" data-filter="analytic" onclick="setMarketFilter('analytic')">Indices &amp; FX</button>
+                    <button class="filter-tab" data-filter="watchlist" onclick="setMarketFilter('watchlist')">Watchlist</button>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Live Quotes &amp; Analytics</h2>
+                        <button class="add-btn" onclick="openOrderModal('NFLX')">+ Order</button>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="market-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Instrument</th>
+                                    <th>Price</th>
+                                    <th>24h Change</th>
+                                    <th>Analytics</th>
+                                    <th>Signal</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="marketTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Column: Trending & Sentiment -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Trending</h2>
+                        <span class="card-description">24h Pace</span>
+                    </div>
+                    <div class="trending-list" id="trendingList"></div>
+
+                    <div class="fear-greed">
+                        <div class="card-header" style="margin-bottom:8px;">
+                            <h3 class="card-title" style="font-size:16px;">Volatility Sentiment</h3>
+                            <span class="card-description">VIX 14.28</span>
+                        </div>
+                        <div class="fear-greed-meter">
+                            <div class="fear-greed-indicator" id="sentimentIndicator" style="left:68%;"></div>
+                        </div>
+                        <div class="fear-greed-labels">
+                            <span>High Stress</span>
+                            <span>Balanced</span>
+                            <span>Risk-On</span>
+                        </div>
+                        <div class="fear-greed-value">
+                            <div class="fear-greed-number" id="sentimentNumber">68</div>
+                            <div class="fear-greed-label">Constructive</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+        </main>
+    </div>
+
+    <!-- Order Modal -->
+    <div id="orderModal" style="display:none;position:fixed;inset:0;background:var(--overlay);z-index:2000;align-items:center;justify-content:center;padding:20px;">
+        <div class="card" style="width:100%;max-width:420px;">
+            <div class="card-header" style="margin-bottom:14px;">
+                <h3 class="card-title" id="orderModalTitle">Order Ticket</h3>
+                <button type="button" class="add-btn" onclick="closeOrderModal()">✕</button>
+            </div>
+            <p class="card-description" id="orderModalMeta" style="margin-bottom:16px;"></p>
+            <form id="orderForm" onsubmit="submitOrder(event)">
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label class="form-label" for="orderAmount">Allocation (USD)</label>
+                    <input type="number" id="orderAmount" class="form-input" min="100" step="100" value="1000" required />
+                </div>
+                <div id="orderStatusMsg" style="display:none;margin-bottom:14px;font-size:14px;color:var(--gain);font-weight:600;"></div>
+                <div class="btn-group" style="margin-top:0;">
+                    <button type="button" class="btn" style="flex:1;" onclick="closeOrderModal()">Cancel</button>
+                    <button type="submit" class="btn primary" style="flex:1;">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="crypto-prices.js"></script>
+    <script src="js/templatemo-crypto-script.js"></script>
+    <script src="auth-check.js"></script>
+    <script src="index.js"></script>
+    <script>
+        // Market catalog covering equities, indices, and FX pairs
+        const marketItems = [
+            { id: 'NFLX', ticker: 'NFLX', name: 'Netflix Inc.', type: 'stock', price: 894.20, prefix: '$', decimals: 2, changePct: 1.84, metric: 'P/E 44.2x • IV 29.4%', signal: 'STRONG BUY', color: '#E50914' },
+            { id: 'SPOT', ticker: 'SPOT', name: 'Spotify Technology', type: 'stock', price: 468.75, prefix: '$', decimals: 2, changePct: 2.15, metric: 'P/E 58.6x • IV 36.1%', signal: 'BUY', color: '#1DB954' },
+            { id: 'TSLA', ticker: 'TSLA', name: 'Tesla Inc.', type: 'stock', price: 352.40, prefix: '$', decimals: 2, changePct: 3.12, metric: 'P/E 76.8x • IV 54.2%', signal: 'OVERWEIGHT', color: '#CC0000' },
+            { id: 'META', ticker: 'META', name: 'Meta Platforms', type: 'stock', price: 612.90, prefix: '$', decimals: 2, changePct: 1.28, metric: 'P/E 27.4x • IV 26.8%', signal: 'STRONG BUY', color: '#0668E1' },
+            { id: 'AMZN', ticker: 'AMZN', name: 'Amazon.com Inc.', type: 'stock', price: 214.65, prefix: '$', decimals: 2, changePct: 0.96, metric: 'P/E 39.5x • IV 25.3%', signal: 'STRONG BUY', color: '#FF9900' },
+            { id: 'GOOGL', ticker: 'GOOGL', name: 'Alphabet Inc.', type: 'stock', price: 179.30, prefix: '$', decimals: 2, changePct: 0.74, metric: 'P/E 22.8x • IV 22.1%', signal: 'BUY', color: '#4285F4' },
+            { id: 'AAPL', ticker: 'AAPL', name: 'Apple Inc.', type: 'stock', price: 237.85, prefix: '$', decimals: 2, changePct: 1.18, metric: 'P/E 33.1x • IV 19.7%', signal: 'BUY', color: '#38BDF8' },
+            { id: 'KO', ticker: 'KO', name: 'Coca-Cola Co.', type: 'stock', price: 63.45, prefix: '$', decimals: 2, changePct: 0.34, metric: 'P/E 24.6x • IV 13.4%', signal: 'HOLD / INC', color: '#F40009' },
+            { id: 'INTC', ticker: 'INTC', name: 'Intel Corporation', type: 'stock', price: 24.80, prefix: '$', decimals: 2, changePct: -0.65, metric: 'P/E 18.2x • IV 47.9%', signal: 'NEUTRAL', color: '#0071C5' },
+            { id: 'MCD', ticker: 'MCD', name: "McDonald's Corp.", type: 'stock', price: 296.10, prefix: '$', decimals: 2, changePct: 0.52, metric: 'P/E 25.3x • IV 15.2%', signal: 'BUY', color: '#DA291C' },
+            { id: 'GME', ticker: 'GME', name: 'GameStop Corp.', type: 'stock', price: 28.45, prefix: '$', decimals: 2, changePct: 4.38, metric: 'IV 88.4% • VOL SURGE', signal: 'VOLATILE', color: '#b87333' },
+            { id: 'SPX', ticker: 'S&P 500', name: 'US 500 Index CFD', type: 'analytic', price: 6054.18, prefix: '$', decimals: 2, changePct: 0.64, metric: 'RSI 61.4 • BULL TREND', signal: 'INDEX CFD', color: '#10b981' },
+            { id: 'NDX', ticker: 'NASDAQ 100', name: 'US Tech 100 CFD', type: 'analytic', price: 21184.50, prefix: '$', decimals: 2, changePct: 0.92, metric: 'FWD P/E 29.8x', signal: 'TECH INDEX', color: '#38bdf8' },
+            { id: 'USDNGN', ticker: 'USD/NGN', name: 'US Dollar / Naira', type: 'analytic', price: 1668.50, prefix: '₦', decimals: 2, changePct: -0.22, metric: 'SPREAD 0.14% • FX DESK', signal: 'FX PAIR', color: '#d4945a' },
+            { id: 'EURUSD', ticker: 'EUR/USD', name: 'Euro / US Dollar', type: 'analytic', price: 1.0842, prefix: '', decimals: 4, changePct: 0.19, metric: 'ATR 54 PIPS • FX LIQUID', signal: 'FX PAIR', color: '#6b8e6b' }
+        ];
+
+        // Preset automated allocation strategies
+        const autoStrategies = [
+            { name: 'Mega-Cap Tech Auto-Pie', ticker: 'AAPL', ret: '+24.8%', min: '$1,000' },
+            { name: 'Global Index & Dividend', ticker: 'S&P 500', ret: '+12.6%', min: '$1,000' },
+            { name: 'Momentum & Volatility', ticker: 'TSLA', ret: '+36.4%', min: '$2,500' }
+        ];
+
+        let activeFilter = 'all';
+        let searchTerm = '';
+        let watchlistIds = ['AAPL', 'NFLX', 'TSLA', 'S&P 500'];
+        let selectedTicker = 'AAPL';
+
+        /**
+         * Formats an instrument's price using its currency prefix and decimal precision.
+         */
+        function formatPrice(item) {
+            const val = item.price.toLocaleString('en-US', {
+                minimumFractionDigits: item.decimals,
+                maximumFractionDigits: item.decimals
+            });
+            return `${item.prefix}${val}`;
+        }
+
+        /**
+         * Updates the active market filter tab and re-renders the table.
+         */
+        function setMarketFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+            });
+            renderMarketTable();
+        }
+
+        /**
+         * Adds or removes an instrument from the user's watchlist.
+         */
+        function toggleWatchlist(id, e) {
+            if (e) e.stopPropagation();
+            if (watchlistIds.includes(id)) {
+                watchlistIds = watchlistIds.filter(x => x !== id);
+            } else {
+                watchlistIds.push(id);
+            }
+            renderMarketTable();
+            renderWatchlist();
+        }
+
+        /**
+         * Renders the filtered market quotes table.
+         */
+        function renderMarketTable() {
+            const tbody = document.getElementById('marketTableBody');
+            if (!tbody) return;
+
+            const q = searchTerm.trim().toLowerCase();
+            const filtered = marketItems.filter(item => {
+                const typeOk =
+                    activeFilter === 'all' ||
+                    (activeFilter === 'watchlist' ? watchlistIds.includes(item.id) : item.type === activeFilter);
+                const searchOk =
+                    !q ||
+                    item.ticker.toLowerCase().includes(q) ||
+                    item.name.toLowerCase().includes(q) ||
+                    item.metric.toLowerCase().includes(q) ||
+                    item.signal.toLowerCase().includes(q);
+                return typeOk && searchOk;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">No instruments match your filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const up = item.changePct >= 0;
+                const starred = watchlistIds.includes(item.id);
+                return `
+                    <tr>
+                        <td class="coin-rank">${idx + 1}</td>
+                        <td>
+                            <div class="coin-cell">
+                                <button type="button" class="star-btn ${starred ? 'active' : ''}" onclick="toggleWatchlist('${item.id}', event)" aria-label="Watchlist ${item.ticker}">${starred ? '★' : '☆'}</button>
+                                <div class="coin-icon" style="background:${item.color};font-size:11px;">${item.ticker.slice(0, 3)}</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">${item.ticker}</span>
+                                    <span class="coin-symbol">${item.name}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="price-cell">${formatPrice(item)}</td>
+                        <td class="change-cell ${up ? 'positive' : 'negative'}">${up ? '+' : ''}${item.changePct.toFixed(2)}%</td>
+                        <td class="volume-cell">${item.metric}</td>
+                        <td class="mcap-cell">${item.signal}</td>
+                        <td style="text-align:right;">
+                            <button type="button" class="add-btn" onclick="openOrderModal('${item.ticker}')">Trade</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renders the top 5 highest-momentum trending instruments.
+         */
+        function renderTrending() {
+            const list = document.getElementById('trendingList');
+            if (!list) return;
+
+            const top = [...marketItems]
+                .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
+                .slice(0, 5);
+
+            list.innerHTML = top.map((item, idx) => {
+                const up = item.changePct >= 0;
+                return `
+                    <div class="trending-item" style="cursor:pointer;" onclick="openOrderModal('${item.ticker}')">
+                        <span class="trending-rank">${idx + 1}</span>
+                        <div class="trending-coin">
+                            <div class="trending-icon" style="background:${item.color};">${item.ticker.slice(0, 2)}</div>
+                            <div>
+                                <div class="trending-name">${item.ticker}</div>
+                                <div class="trending-symbol">${formatPrice(item)}</div>
+                            </div>
+                        </div>
+                        <span class="trending-change ${up ? 'positive' : 'negative'}">${up ? '+' : ''}${item.changePct.toFixed(2)}%</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renders the user's saved watchlist instruments.
+         */
+        function renderWatchlist() {
+            const container = document.getElementById('watchlistContainer');
+            if (!container) return;
+
+            const items = marketItems.filter(m => watchlistIds.includes(m.id));
+            if (!items.length) {
+                container.innerHTML = `<div style="color:var(--text-muted);font-size:14px;padding:12px 0;">Click ☆ on any instrument to add it to your watchlist.</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const up = item.changePct >= 0;
+                return `
+                    <div class="watchlist-item">
+                        <div class="watchlist-coin">
+                            <div class="coin-icon" style="background:${item.color};font-size:11px;">${item.ticker.slice(0, 3)}</div>
+                            <div class="coin-info">
+                                <span class="coin-name">${item.ticker}</span>
+                                <span class="coin-symbol">${item.name}</span>
+                            </div>
+                        </div>
+                        <div class="watchlist-data">
+                            <span class="coin-price">${formatPrice(item)}</span>
+                            <span class="coin-change ${up ? 'positive' : 'negative'}">${up ? '+' : ''}${item.changePct.toFixed(2)}%</span>
+                        </div>
+                        <button type="button" class="add-btn" onclick="openOrderModal('${item.ticker}')">Invest</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Renders the automated investment strategy cards.
+         */
+        function renderAutoTradeDesk() {
+            const el = document.getElementById('autoTradeList');
+            if (!el) return;
+            el.innerHTML = autoStrategies.map((s, idx) => `
+                <div class="mover-item">
+                    <span class="mover-rank">${idx + 1}</span>
+                    <div class="mover-coin">
+                        <div>
+                            <div class="mover-name">${s.name}</div>
+                            <div class="mover-symbol">Anchor: ${s.ticker} • Min ${s.min}</div>
+                        </div>
+                    </div>
+                    <div class="mover-data">
+                        <span class="mover-price">${s.ret}</span>
+                        <button type="button" class="add-btn" onclick="openOrderModal('${s.ticker}')">Start</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Applies a small simulated price fluctuation to a random instrument.
+         */
+        function tickPrices() {
+            const target = marketItems[Math.floor(Math.random() * marketItems.length)];
+            const step = (Math.random() - 0.48) * 0.25;
+            target.price = Math.max(0.5, target.price * (1 + step / 100));
+            target.changePct += step;
+
+            renderMarketTable();
+            renderTrending();
+            renderWatchlist();
+        }
+
+        /**
+         * Opens the order modal pre-populated with the chosen ticker.
+         */
+        function openOrderModal(ticker) {
+            selectedTicker = ticker;
+            const modal = document.getElementById('orderModal');
+            const title = document.getElementById('orderModalTitle');
+            const meta = document.getElementById('orderModalMeta');
+            const msg = document.getElementById('orderStatusMsg');
+            const item = marketItems.find(m => m.ticker === ticker);
+
+            if (title) title.textContent = `Order • ${ticker}`;
+            if (meta) {
+                meta.textContent = item
+                    ? `${item.name} • ${formatPrice(item)} • ${item.metric}`
+                    : `Execute order on ${ticker}`;
+            }
+            if (msg) msg.style.display = 'none';
+            if (modal) modal.style.display = 'flex';
+        }
+
+        /**
+         * Closes the order modal.
+         */
+        function closeOrderModal() {
+            const modal = document.getElementById('orderModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        /**
+         * Handles order submission and displays confirmation status.
+         */
+        function submitOrder(e) {
+            e.preventDefault();
+            const amt = Number(document.getElementById('orderAmount')?.value) || 1000;
+            const msg = document.getElementById('orderStatusMsg');
+            if (msg) {
+                msg.textContent = `Simulated order queued: $${amt.toLocaleString('en-US')} on ${selectedTicker}.`;
+                msg.style.display = 'block';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const syncSearch = (val) => {
+                    searchTerm = val || '';
+                    const a = document.getElementById('marketSearch');
+                    const b = document.getElementById('headerSearch');
+                    if (a && a.value !== searchTerm) a.value = searchTerm;
+                    if (b && b.value !== searchTerm) b.value = searchTerm;
+                    renderMarketTable();
+                };
+
+                document.getElementById('marketSearch')?.addEventListener('input', (e) => syncSearch(e.target.value));
+                document.getElementById('headerSearch')?.addEventListener('input', (e) => syncSearch(e.target.value));
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeOrderModal();
+                });
+
+                renderMarketTable();
+                renderTrending();
+                renderWatchlist();
+                renderAutoTradeDesk();
+                setInterval(tickPrices, 2600);
+            } catch (err) {
+                console.error('Failed to initialize markets view:', err);
+            }
+        });
+    </script>
+</body>
+</html>

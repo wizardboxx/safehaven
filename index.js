@@ -1,0 +1,1125 @@
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const cors = require("cors");
+const multer = require("multer");
+const PORT = process.env.PORT || 3000;
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use(express.static("public"));
+app.use(express.static(__dirname));
+app.use('/', express.static(path.join(__dirname, 'safe')));
+
+// JSON file paths
+const cartFile = "./cart.json";
+const SALES_FILE = "./sales.json";
+const deliveryFile = "./delivery.json";
+
+// Shared stock catalogue used by the Markets and Investment pages.
+const STOCK_CATALOGUE = [
+  { ticker: "AAPL", name: "Apple Inc.", sector: "Technology", exchange: "NASDAQ" },
+  { ticker: "NVDA", name: "NVIDIA Corporation", sector: "Semiconductors", exchange: "NASDAQ" },
+  { ticker: "MSFT", name: "Microsoft Corporation", sector: "Technology", exchange: "NASDAQ" },
+  { ticker: "TSLA", name: "Tesla, Inc.", sector: "Automotive & EV", exchange: "NASDAQ" },
+  { ticker: "JPM", name: "JPMorgan Chase & Co.", sector: "Financials", exchange: "NYSE" },
+  { ticker: "NFLX", name: "Netflix Inc.", sector: "Communication Services", exchange: "NASDAQ" },
+  { ticker: "SPOT", name: "Spotify Technology", sector: "Communication Services", exchange: "NYSE" },
+  { ticker: "META", name: "Meta Platforms", sector: "Technology", exchange: "NASDAQ" },
+  { ticker: "AMZN", name: "Amazon.com Inc.", sector: "Consumer Discretionary", exchange: "NASDAQ" },
+  { ticker: "GOOGL", name: "Alphabet Inc.", sector: "Communication Services", exchange: "NASDAQ" },
+  { ticker: "KO", name: "Coca-Cola Co.", sector: "Consumer Staples", exchange: "NYSE" },
+  { ticker: "INTC", name: "Intel Corporation", sector: "Semiconductors", exchange: "NASDAQ" },
+  { ticker: "MCD", name: "McDonald's Corp.", sector: "Consumer Discretionary", exchange: "NYSE" },
+  { ticker: "GME", name: "GameStop Corp.", sector: "Consumer Discretionary", exchange: "NYSE" },
+  { ticker: "AMD", name: "Advanced Micro Devices", sector: "Semiconductors", exchange: "NASDAQ" },
+  { ticker: "ORCL", name: "Oracle Corporation", sector: "Technology", exchange: "NYSE" },
+  { ticker: "AVGO", name: "Broadcom Inc.", sector: "Semiconductors", exchange: "NASDAQ" },
+  { ticker: "CRM", name: "Salesforce Inc.", sector: "Technology", exchange: "NYSE" },
+  { ticker: "COST", name: "Costco Wholesale", sector: "Consumer Staples", exchange: "NASDAQ" },
+  { ticker: "WMT", name: "Walmart Inc.", sector: "Consumer Staples", exchange: "NYSE" },
+  { ticker: "DIS", name: "Walt Disney Co.", sector: "Communication Services", exchange: "NYSE" },
+  { ticker: "PFE", name: "Pfizer Inc.", sector: "Healthcare", exchange: "NYSE" },
+  { ticker: "BAC", name: "Bank of America", sector: "Financials", exchange: "NYSE" },
+  { ticker: "UBER", name: "Uber Technologies", sector: "Technology", exchange: "NYSE" }
+];
+
+const STOCK_BY_TICKER = new Map(STOCK_CATALOGUE.map(stock => [stock.ticker, stock]));
+const STOCK_QUOTE_CACHE_MS = 60 * 1000;
+
+let stockQuoteCache = null;
+let stockQuoteRefreshPromise = null;
+let salesWriteQueue = Promise.resolve();
+
+function parseLedgerAmount(value) {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : NaN;
+  }
+
+  const normalized = String(value ?? "").replace(/[$,\s]/g, "");
+
+  if (!normalized || !/^-?\d+(\.\d+)?$/.test(normalized)) {
+    return NaN;
+  }
+
+  const amount = Number(normalized);
+  return Number.isFinite(amount) ? amount : NaN;
+}
+
+function formatLedgerAmount(value) {
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
+
+  return Number.isInteger(rounded)
+    ? rounded.toLocaleString("en-US", { maximumFractionDigits: 0 })
+    : rounded.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+}
+
+function publicUserRecord(user) {
+  const safe = { ...user };
+  delete safe.password;
+  return safe;
+}
+
+async function readSalesRecords() {
+  const file = path.join(__dirname, "sales.json");
+
+  if (!fs.existsSync(file)) return [];
+
+  const raw = await fs.promises.readFile(file, "utf8");
+
+  if (!raw.trim()) return [];
+
+  const parsed = JSON.parse(raw);
+
+  if (!Array.isArray(parsed)) {
+    throw new Error("sales.json must contain a JSON array.");
+  }
+
+  return parsed;
+}
+
+async function writeSalesRecordsAtomically(records) {
+  const file = path.join(__dirname, "sales.json");
+  const tempFile = `${file}.investment-tmp`;
+
+  await fs.promises.writeFile(
+    tempFile,
+    JSON.stringify(records, null, 2),
+    "utf8"
+  );
+
+  await fs.promises.rename(tempFile, file);
+}
+
+function withSalesWriteLock(work) {
+  const operation = salesWriteQueue.then(work, work);
+  salesWriteQueue = operation.catch(() => {});
+  return operation;
+}
+
+// Yahoo Finance reference quotes.
+// Prices may be delayed and are not guaranteed to be real-time.
+async function loadYahooQuotes(forceRefresh = false) {
+  if (
+    !forceRefresh &&
+    stockQuoteCache &&
+    Date.now() - stockQuoteCache.fetchedAt < STOCK_QUOTE_CACHE_MS
+  ) {
+    return {
+      ...stockQuoteCache.payload,
+      cached: true,
+      stale: false
+    };
+  }
+
+  if (stockQuoteRefreshPromise) {
+    return stockQuoteRefreshPromise;
+  }
+
+  stockQuoteRefreshPromise = (async () => {
+    try {
+      const quoteResults = await Promise.all(
+        STOCK_CATALOGUE.map(async stock => {
+          try {
+            const url = new URL(
+              `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(stock.ticker)}`
+            );
+
+            url.searchParams.set("range", "1d");
+            url.searchParams.set("interval", "1d");
+
+            const response = await fetch(url, {
+              headers: {
+                Accept: "application/json",
+                "User-Agent": "Mozilla/5.0"
+              },
+              signal: AbortSignal.timeout(15000)
+            });
+
+            if (!response.ok) {
+              throw new Error(
+                `Yahoo Finance returned HTTP ${response.status}`
+              );
+            }
+
+            const data = await response.json();
+
+            if (data.chart?.error) {
+              throw new Error(
+                data.chart.error.description || "Yahoo quote error"
+              );
+            }
+
+            const meta = data.chart?.result?.[0]?.meta;
+            const price = Number(meta?.regularMarketPrice);
+
+            const previousClose = Number(
+              meta?.chartPreviousClose ?? meta?.previousClose
+            );
+
+            if (!Number.isFinite(price) || price <= 0) {
+              throw new Error("No valid Yahoo reference price returned");
+            }
+
+            const changePct =
+              Number.isFinite(previousClose) && previousClose > 0
+                ? ((price - previousClose) / previousClose) * 100
+                : 0;
+
+            return {
+              ticker: stock.ticker,
+              name: stock.name,
+              price,
+              changePct,
+              currency: meta.currency || "USD",
+              providerTimestamp: Number(meta.regularMarketTime) > 0
+                ? new Date(
+                    Number(meta.regularMarketTime) * 1000
+                  ).toISOString()
+                : null,
+              marketState: meta.marketState || "UNKNOWN"
+            };
+
+          } catch (error) {
+            return {
+              ticker: stock.ticker,
+              unavailable: true,
+              reason: error.message
+            };
+          }
+        })
+      );
+
+      const quotes = quoteResults.filter(item => !item.unavailable);
+
+      if (!quotes.length) {
+        throw new Error(
+          "Yahoo Finance returned no usable stock prices."
+        );
+      }
+
+      const unavailableTickers = quoteResults
+        .filter(item => item.unavailable)
+        .map(item => item.ticker);
+
+      const payload = {
+        available: true,
+        source: "Yahoo Finance (reference quotes)",
+        stale: false,
+        cached: false,
+        lastUpdated: new Date().toISOString(),
+        unavailableTickers,
+        message: `${quotes.length} of ${STOCK_CATALOGUE.length} Yahoo reference quotes received. Prices may be delayed.`,
+        prices: quotes
+      };
+
+      stockQuoteCache = {
+        fetchedAt: Date.now(),
+        payload
+      };
+
+      return payload;
+
+    } catch (error) {
+      console.error("Yahoo stock quote error:", error.message);
+
+      if (stockQuoteCache) {
+        return {
+          ...stockQuoteCache.payload,
+          available: true,
+          stale: true,
+          cached: true,
+          message: `Showing previously cached Yahoo quotes. Refresh failed: ${error.message}`
+        };
+      }
+
+      return {
+        available: false,
+        stale: false,
+        source: "Yahoo Finance",
+        prices: [],
+        lastUpdated: null,
+        message: error.message
+      };
+
+    } finally {
+      stockQuoteRefreshPromise = null;
+    }
+  })();
+
+  return stockQuoteRefreshPromise;
+}
+
+// Portfolio read endpoint used by the existing Investment frontend.
+app.get("/api/user-dashboard", async (req, res) => {
+  try {
+    const email = String(req.query.email || "").trim().toLowerCase();
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({
+        error: "A valid account email is required."
+      });
+    }
+
+    const sales = await readSalesRecords();
+
+    const user = sales.find(
+      record => String(record.email || "").trim().toLowerCase() === email
+    );
+
+    if (!user) {
+      return res.status(404).json({ error: "Account not found." });
+    }
+
+    return res.json({ user: publicUserRecord(user) });
+
+  } catch (error) {
+    console.error("Investment dashboard read failed:", error);
+
+    return res.status(500).json({
+      error: "Unable to load investment account."
+    });
+  }
+});
+
+// One server-side quote feed keeps both frontend pages synchronized.
+app.get("/api/stock-prices", async (req, res) => {
+  const payload = await loadYahooQuotes(false);
+
+  if (!payload.available) {
+    return res.status(503).json({
+      ...payload,
+      error: "Yahoo reference quotes are temporarily unavailable. Please try again."
+    });
+  }
+
+  return res.json(payload);
+});
+
+
+// All trade prices and ledger changes are calculated here.
+// Client-supplied price and balance values are ignored.
+app.post("/api/investments/trade", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const ticker = String(req.body.ticker || "").trim().toUpperCase();
+    const side = String(req.body.side || "").trim().toLowerCase();
+
+    const amountInput = req.body.amountUsd;
+    const amountIsValidType =
+      typeof amountInput === "number" ||
+      typeof amountInput === "string";
+
+    const amountText =
+      typeof amountInput === "string"
+        ? amountInput.trim()
+        : String(amountInput);
+
+    const amountUsd =
+      amountIsValidType &&
+      /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amountText)
+        ? Number(amountText)
+        : NaN;
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({
+        error: "A valid account email is required."
+      });
+    }
+
+    if (!STOCK_BY_TICKER.has(ticker)) {
+      return res.status(400).json({
+        error: "Unsupported stock ticker."
+      });
+    }
+
+    if (side !== "buy" && side !== "sell") {
+      return res.status(400).json({
+        error: "Trade side must be buy or sell."
+      });
+    }
+
+    if (
+      !Number.isFinite(amountUsd) ||
+      amountUsd <= 0 ||
+      amountUsd > 1000000000
+    ) {
+      return res.status(400).json({
+        error: "Enter a valid positive trade amount with no more than two decimal places."
+      });
+    }
+
+    const quotes = await loadYahooQuotes(false);
+
+    if (!quotes.available || quotes.stale) {
+      return res.status(503).json({
+        error: "A fresh Yahoo reference quote is required before trading. Please refresh prices and try again."
+      });
+    }
+
+    const quote = quotes.prices.find(
+      item => item.ticker === ticker
+    );
+
+    if (
+      !quote ||
+      !Number.isFinite(quote.price) ||
+      quote.price <= 0
+    ) {
+      return res.status(503).json({
+        error: `No Yahoo reference price is available for ${ticker}.`
+      });
+    }
+
+    const price = quote.price;
+
+    const result = await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const userIndex = sales.findIndex(
+        record =>
+          String(record.email || "").trim().toLowerCase() === email
+      );
+
+      if (userIndex < 0) {
+        throw Object.assign(
+          new Error("Account not found."),
+          { statusCode: 404 }
+        );
+      }
+
+      const user = sales[userIndex];
+
+      const cash = parseLedgerAmount(user.Tamount);
+
+      // Older accounts may have an empty Tinvest field.
+      // Treat an empty Tinvest as zero.
+      const investedLedger =
+        user.Tinvest === undefined ||
+        user.Tinvest === null ||
+        String(user.Tinvest).trim() === ""
+          ? 0
+          : parseLedgerAmount(user.Tinvest);
+
+      if (
+        !Number.isFinite(cash) ||
+        cash < 0 ||
+        !Number.isFinite(investedLedger) ||
+        investedLedger < 0
+      ) {
+        throw Object.assign(
+          new Error(
+            "The account balance fields are invalid. Please review the account ledger."
+          ),
+          { statusCode: 409 }
+        );
+      }
+
+      const portfolio =
+        user.investmentPortfolio &&
+        typeof user.investmentPortfolio === "object"
+          ? { ...user.investmentPortfolio }
+          : {};
+
+      const holdings = Array.isArray(portfolio.stocks)
+        ? portfolio.stocks.map(item => ({ ...item }))
+        : [];
+
+      let holding = holdings.find(
+        item => String(item.ticker || "").toUpperCase() === ticker
+      );
+
+      if (!holding) {
+        holding = {
+          ticker,
+          name: STOCK_BY_TICKER.get(ticker).name,
+          shares: 0,
+          avgBuyPrice: 0,
+          currentPrice: price,
+          lastBuyDate: null
+        };
+
+        holdings.push(holding);
+      }
+
+      const oldShares = Number(holding.shares) || 0;
+      const oldAverage = Number(holding.avgBuyPrice) || 0;
+
+      if (
+        !Number.isFinite(oldShares) ||
+        oldShares < 0 ||
+        !Number.isFinite(oldAverage) ||
+        oldAverage < 0
+      ) {
+        throw Object.assign(
+          new Error("Saved stock holding is invalid."),
+          { statusCode: 409 }
+        );
+      }
+
+      const requestedShares =
+        Math.round((amountUsd / price) * 100000000) / 100000000;
+
+      if (
+        !Number.isFinite(requestedShares) ||
+        requestedShares <= 0
+      ) {
+        throw Object.assign(
+          new Error("Trade quantity is too small."),
+          { statusCode: 400 }
+        );
+      }
+
+      let transactionAmount = 0;
+      let costBasis = 0;
+      let newShares = oldShares;
+      let newAverage = oldAverage;
+
+      if (side === "buy") {
+        if (amountUsd > cash + 0.000001) {
+          throw Object.assign(
+            new Error("Insufficient available Tamount balance."),
+            { statusCode: 400 }
+          );
+        }
+
+        transactionAmount = Math.round(amountUsd * 100) / 100;
+
+        newShares =
+          Math.round(
+            (oldShares + requestedShares) * 100000000
+          ) / 100000000;
+
+        newAverage =
+          ((oldShares * oldAverage) + transactionAmount) /
+          newShares;
+
+        // BUY:
+        // Deduct the purchase amount from Tamount.
+        // Add the same amount to Tinvest.
+        user.Tamount = formatLedgerAmount(
+          cash - transactionAmount
+        );
+
+        user.Tinvest = formatLedgerAmount(
+          investedLedger + transactionAmount
+        );
+
+        holding.lastBuyDate = new Date()
+          .toISOString()
+          .slice(0, 10);
+
+      } else {
+        // SELL:
+        // The user cannot sell more shares than they own.
+        const maxPositionValue = oldShares * price;
+
+        if (
+          oldShares <= 0 ||
+          requestedShares > oldShares + 0.00000001 ||
+          amountUsd > maxPositionValue + 0.02
+        ) {
+          throw Object.assign(
+            new Error(
+              "Sale amount exceeds the shares currently held."
+            ),
+            { statusCode: 400 }
+          );
+        }
+
+        newShares = Math.max(
+          0,
+          Math.round(
+            (oldShares - requestedShares) * 100000000
+          ) / 100000000
+        );
+
+        transactionAmount =
+          Math.round(requestedShares * price * 100) / 100;
+
+        costBasis = Math.min(
+          investedLedger,
+          Math.round(
+            (requestedShares * oldAverage) * 100
+          ) / 100
+        );
+
+        newAverage = newShares > 0 ? oldAverage : 0;
+
+        // Return sale proceeds to Tamount.
+        user.Tamount = formatLedgerAmount(
+          cash + transactionAmount
+        );
+
+        // Deduct the sold shares' cost basis from Tinvest.
+        user.Tinvest = formatLedgerAmount(
+          Math.max(0, investedLedger - costBasis)
+        );
+      }
+
+      holding.shares = newShares;
+      holding.avgBuyPrice = Number(newAverage.toFixed(8));
+      holding.currentPrice = price;
+      holding.name = STOCK_BY_TICKER.get(ticker).name;
+
+      portfolio.stocks = holdings;
+      portfolio.currency = "USD";
+
+      user.investmentPortfolio = portfolio;
+
+      if (!Array.isArray(user.history)) {
+        user.history = [];
+      }
+
+      const now = new Date();
+
+      const date = now.toLocaleDateString("en-US", {
+        month: "short",
+        day: "2-digit",
+        year: "numeric"
+      });
+
+      const time = now.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const orderId =
+        `STK-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+      // Save each market transaction in the existing user's history.
+      // This does not create a duplicate sales.json account.
+      user.history.push({
+        orderId,
+        date,
+        time,
+        type: side === "buy" ? "Stock Purchase" : "Stock Sale",
+        method: `Stock Market · ${ticker}`,
+        amount: formatLedgerAmount(transactionAmount),
+        status: "Completed",
+        ticker,
+        side: side.toUpperCase(),
+        shares: Number(requestedShares.toFixed(8)),
+        price: Number(price.toFixed(4)),
+        ...(side === "sell"
+          ? { costBasis: formatLedgerAmount(costBasis) }
+          : {})
+      });
+
+      // Tintrest is intentionally not changed by stock trades.
+      await writeSalesRecordsAtomically(sales);
+
+      return {
+        success: true,
+        orderId,
+        ticker,
+        side,
+        price,
+        shares: requestedShares,
+        transactionAmount,
+        costBasis,
+        user: publicUserRecord(user),
+        investmentPortfolio: {
+          ...portfolio,
+          cashBalanceUsd: parseLedgerAmount(user.Tamount)
+        }
+      };
+    });
+
+    return res.json(result);
+
+  } catch (error) {
+    console.error("Investment trade failed:", error);
+
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Unable to process investment trade."
+    });
+  }
+});
+
+
+// ======================================================
+// SALES ROUTE
+// Your original CONDITION A admin balance update is kept.
+// Existing user records and old history are preserved.
+// ======================================================
+
+app.post("/sales", async (req, res) => {
+  try {
+    let sales = [];
+
+    if (fs.existsSync("sales.json")) {
+      const fileData = await fs.promises.readFile(
+        "sales.json",
+        "utf8"
+      );
+
+      if (fileData.trim()) {
+        sales = JSON.parse(fileData);
+      }
+    }
+
+    const incomingUser = req.body;
+
+    if (!incomingUser.email) {
+      return res.status(400).json({
+        error: "Email is required to save records."
+      });
+    }
+
+    const incomingEmail = String(incomingUser.email)
+      .trim()
+      .toLowerCase();
+
+    const existingUserIndex = sales.findIndex(
+      user =>
+        String(user.email || "").trim().toLowerCase() ===
+        incomingEmail
+    );
+
+    if (existingUserIndex !== -1) {
+      // Initialize history if missing.
+      if (!Array.isArray(sales[existingUserIndex].history)) {
+        sales[existingUserIndex].history = [];
+      }
+
+      // CONDITION A: If payload comes from your PRICE UPDATE DIV.
+      // PRESERVED: Merge fields instead of adding a duplicate row.
+      // Previous sales, history, password, phone and country remain.
+      if (
+        incomingUser.Tamount !== undefined ||
+        incomingUser.Tinvest !== undefined ||
+        incomingUser.Tintrest !== undefined
+      ) {
+        sales[existingUserIndex] = {
+          ...sales[existingUserIndex],
+
+          Tamount:
+            incomingUser.Tamount !== undefined
+              ? incomingUser.Tamount
+              : sales[existingUserIndex].Tamount,
+
+          Tinvest:
+            incomingUser.Tinvest !== undefined
+              ? incomingUser.Tinvest
+              : sales[existingUserIndex].Tinvest,
+
+          Tintrest:
+            incomingUser.Tintrest !== undefined
+              ? incomingUser.Tintrest
+              : sales[existingUserIndex].Tintrest
+        };
+
+        console.log(
+          `Updated existing user metrics for: ${incomingUser.email}`
+        );
+      }
+
+      // CONDITION B: Append a history transaction without
+      // deleting or replacing any previous transaction.
+      if (incomingUser.newTxn) {
+        sales[existingUserIndex].history.push({
+          orderId:
+            incomingUser.newTxn.orderId ||
+            `TXN-${Math.floor(10000 + Math.random() * 90000)}`,
+
+          date: incomingUser.newTxn.date,
+          time: incomingUser.newTxn.time,
+          type: incomingUser.newTxn.type,
+          method: incomingUser.newTxn.method || "System Ledger",
+          amount: incomingUser.newTxn.amount,
+          status: incomingUser.newTxn.status
+        });
+
+        console.log(
+          `Appended custom history log entry row for: ${incomingUser.email}`
+        );
+      }
+
+    } else {
+      // Add a new account only if this email does not already exist.
+      if (!Array.isArray(incomingUser.history)) {
+        incomingUser.history = [];
+      }
+
+      sales.push(incomingUser);
+
+      console.log(
+        `Created brand new user entry for: ${incomingUser.email}`
+      );
+    }
+
+    await fs.promises.writeFile(
+      "sales.json",
+      JSON.stringify(sales, null, 2)
+    );
+
+    return res.json({
+      success: true,
+      message: "Sale recorded and values updated cleanly"
+    });
+
+  } catch (error) {
+    console.error(
+      "Server database write failure loop error:",
+      error
+    );
+
+    return res.status(500).json({
+      error: "Failed to write or update your sales record sheet."
+    });
+  }
+});
+
+
+// GET all sales records.
+app.get("/sales", (req, res) => {
+  try {
+    const salesFile = path.join(__dirname, "sales.json");
+
+    if (!fs.existsSync(salesFile)) {
+      return res.json([]);
+    }
+
+    const rawData = fs.readFileSync(salesFile, "utf8");
+
+    const datah = rawData.trim()
+      ? JSON.parse(rawData)
+      : [];
+
+    return res.json(datah);
+
+  } catch (error) {
+    console.error("Sales read error:", error);
+
+    return res.status(500).json({
+      error: "Failed to load master sales records."
+    });
+  }
+});
+
+app.get("/cart/:orderId", (req, res) => {
+  const cartFile = path.join(__dirname, "cart.json");
+
+  if (!fs.existsSync(cartFile)) {
+    return res.status(404).json({
+      message: "Cart Empty"
+    });
+  }
+
+  const cart = JSON.parse(
+    fs.readFileSync(cartFile, "utf8")
+  );
+
+  const phona = cart.find(
+    ph => ph.orderId === String(req.params.orderId)
+  );
+
+  if (!phona) {
+    return res.status(404).json({
+      message: "Product Not Found"
+    });
+  }
+
+  return res.status(200).json(phona);
+});
+
+// Get all cart orders.
+app.get("/api/cart", (req, res) => {
+  let cart = [];
+
+  if (fs.existsSync(cartFile)) {
+    const data = fs.readFileSync(cartFile, "utf8");
+
+    if (data.trim()) {
+      cart = JSON.parse(data);
+    }
+  }
+
+  return res.json(cart);
+});
+
+// Get all payment orders.
+app.get("/api/pay/:orderId", (req, res) => {
+  let cart = [];
+
+  if (fs.existsSync(cartFile)) {
+    const data = fs.readFileSync(cartFile, "utf8");
+
+    if (data.trim()) {
+      cart = JSON.parse(data);
+    }
+  }
+
+  return res.json(cart);
+});
+
+// Crypto prices.
+app.get("/api/crypto-prices", async (req, res) => {
+  try {
+    const url =
+      "https://api.coingecko.com/api/v3/coins/markets" +
+      "?vs_currency=usd" +
+      "&ids=bitcoin,ethereum,solana,dogecoin,cardano,ripple,polkadot" +
+      "&price_change_percentage=24h";
+
+    console.log("Fetching crypto prices from CoinGecko...");
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        "x-cg-demo-api-key": "CG-fa5FPttVQNHFmP71HqtFTfqc"
+      }
+    });
+
+    const text = await response.text();
+
+    console.log("CoinGecko Status:", response.status);
+
+    if (!response.ok) {
+      console.log("CoinGecko Response:", text);
+
+      return res.status(response.status).json({
+        error: `CoinGecko API error: ${response.status}`
+      });
+    }
+
+    const data = JSON.parse(text);
+
+    return res.json(data);
+
+  } catch (error) {
+    console.error("Crypto API Error:", error);
+
+    return res.status(500).json({
+      error: "Unable to fetch crypto prices"
+    });
+  }
+});
+
+// Payment checkout: move paid order from cart to sales.
+app.post("/api/pay/:orderId", (req, res) => {
+  try {
+    const orderId = String(req.params.orderId);
+
+    let cart = [];
+    let sales = [];
+
+    if (fs.existsSync(cartFile)) {
+      const data = fs.readFileSync(cartFile, "utf8");
+
+      if (data.trim()) {
+        cart = JSON.parse(data);
+      }
+    }
+
+    if (fs.existsSync(SALES_FILE)) {
+      const data = fs.readFileSync(SALES_FILE, "utf8");
+
+      if (data.trim()) {
+        sales = JSON.parse(data);
+      }
+    }
+
+    const index = cart.findIndex(
+      item => String(item.orderId) === orderId
+    );
+
+    if (index === -1) {
+      return res.status(404).json({
+        message: "Order not found"
+      });
+    }
+
+    const paidOrder = cart.splice(index, 1)[0];
+
+    if (!Array.isArray(paidOrder.history)) {
+      paidOrder.history = [];
+    }
+
+    sales.push(paidOrder);
+
+    fs.writeFileSync(
+      cartFile,
+      JSON.stringify(cart, null, 2)
+    );
+
+    fs.writeFileSync(
+      SALES_FILE,
+      JSON.stringify(sales, null, 2)
+    );
+
+    return res.json({
+      success: true,
+      message: "Order paid and moved to sales cleanly"
+    });
+
+  } catch (error) {
+    console.error(
+      "Critical error processing checkout payment transaction:",
+      error
+    );
+
+    return res.status(500).json({
+      error: "Internal server processing failure."
+    });
+  }
+});
+
+// SUB-FORMS PROCESSORS.
+
+app.get("/linkc", async (req, res) => {
+  if (!fs.existsSync("linkc.json")) {
+    return res.json([]);
+  }
+
+  const linkc = JSON.parse(
+    await fs.promises.readFile("linkc.json", "utf8")
+  );
+
+  return res.json(linkc);
+});
+
+app.post("/linkc", async (req, res) => {
+  let linkc = [];
+
+  if (fs.existsSync("linkc.json")) {
+    linkc = JSON.parse(
+      await fs.promises.readFile("linkc.json", "utf8")
+    );
+  }
+
+  linkc.push(req.body);
+
+  await fs.promises.writeFile(
+    "linkc.json",
+    JSON.stringify(linkc, null, 2)
+  );
+
+  return res.send("Contact");
+});
+
+app.get("/linkb", async (req, res) => {
+  if (!fs.existsSync("linkb.json")) {
+    return res.json([]);
+  }
+
+  const linkb = JSON.parse(
+    await fs.promises.readFile("linkb.json", "utf8")
+  );
+
+  return res.json(linkb);
+});
+
+app.post("/linkb", async (req, res) => {
+  let linkb = [];
+
+  if (fs.existsSync("linkb.json")) {
+    linkb = JSON.parse(
+      await fs.promises.readFile("linkb.json", "utf8")
+    );
+  }
+
+  linkb.push(req.body);
+
+  await fs.promises.writeFile(
+    "linkb.json",
+    JSON.stringify(linkb, null, 2)
+  );
+
+  return res.send("Contact");
+});
+
+app.get("/cart", async (req, res) => {
+  if (!fs.existsSync("cart.json")) {
+    return res.json([]);
+  }
+
+  const cart = JSON.parse(
+    await fs.promises.readFile("cart.json", "utf8")
+  );
+
+  return res.json(cart);
+});
+
+app.post("/cart", async (req, res) => {
+  let cart = [];
+
+  if (fs.existsSync("cart.json")) {
+    cart = JSON.parse(
+      await fs.promises.readFile("cart.json", "utf8")
+    );
+  }
+
+  cart.push(req.body);
+
+  await fs.promises.writeFile(
+    "cart.json",
+    JSON.stringify(cart, null, 2)
+  );
+
+  return res.send("Contact");
+});
+
+app.post("/save", async (req, res) => {
+  let tata = [];
+
+  if (fs.existsSync("tata.json")) {
+    tata = JSON.parse(
+      await fs.promises.readFile("tata.json", "utf8")
+    );
+  }
+
+  tata.push(req.body);
+
+  await fs.promises.writeFile(
+    "tata.json",
+    JSON.stringify(tata, null, 2)
+  );
+
+  return res.send("Contact");
+});
+
+app.get("/tata", async (req, res) => {
+  if (!fs.existsSync("tata.json")) {
+    return res.json([]);
+  }
+
+  const tata = JSON.parse(
+    await fs.promises.readFile("tata.json", "utf8")
+  );
+
+  return res.json(tata);
+});
+
+// Start server.
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
