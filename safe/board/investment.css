@@ -606,3 +606,79 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Mobile navigation drawer fix */
+.sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .dashboard {
+        overflow-x: clip;
+    }
+
+    .dashboard > .sidebar,
+    .sidebar#sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(84vw, 300px) !important;
+        max-width: 300px !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+        transform: translateX(-105%) !important;
+        visibility: hidden !important;
+        transition: transform 0.28s ease, visibility 0.28s ease !important;
+        z-index: 1101 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        pointer-events: none !important;
+        box-shadow: 18px 0 45px rgba(0, 0, 0, 0.28);
+    }
+
+    .dashboard > .sidebar.open,
+    .sidebar#sidebar.open {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    #sidebarOverlay.sidebar-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        display: block !important;
+        background: rgba(0, 0, 0, 0.58) !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: opacity 0.25s ease, visibility 0.25s ease !important;
+        z-index: 1100 !important;
+    }
+
+    #sidebarOverlay.sidebar-overlay.active {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    .inv-menu-btn {
+        position: relative;
+        z-index: 1;
+        flex: 0 0 38px;
+        touch-action: manipulation;
+    }
+
+    body.inv-menu-open {
+        overflow: hidden;
+        touch-action: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar#sidebar,
+    #sidebarOverlay.sidebar-overlay {
+        transition: none !important;
+    }
+}

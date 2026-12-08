@@ -550,12 +550,54 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         const drawerBtn = document.getElementById('invDrawerToggleBtn');
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebarOverlay');
-        drawerBtn?.addEventListener('click', () => {
-            sidebar?.classList.toggle('open');
-            overlay?.classList.toggle('active');
-        });
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+
+// Mobile navigation drawer: keep the sidebar and backdrop in sync.
+const closeMobileMenu = () => {
+    sidebar?.classList.remove('open');
+    overlay?.classList.remove('active');
+    drawerBtn?.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('inv-menu-open');
+};
+
+const openMobileMenu = () => {
+    sidebar?.classList.add('open');
+    overlay?.classList.add('active');
+    drawerBtn?.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('inv-menu-open');
+};
+
+if (drawerBtn && sidebar && overlay) {
+    drawerBtn.setAttribute('aria-controls', 'sidebar');
+    drawerBtn.setAttribute('aria-expanded', 'false');
+
+    drawerBtn.addEventListener('click', () => {
+        if (sidebar.classList.contains('open')) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
+        }
+    });
+
+    overlay.addEventListener('click', closeMobileMenu);
+
+    sidebar.querySelectorAll('.nav-item').forEach(link => {
+        link.addEventListener('click', closeMobileMenu);
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            closeMobileMenu();
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+            closeMobileMenu();
+        }
+    });
+}
         overlay?.addEventListener('click', () => {
             sidebar?.classList.remove('open');
             overlay?.classList.remove('active');
