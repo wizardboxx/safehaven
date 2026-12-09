@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History</title>
+    <link rel="stylesheet" href="history.css">
+</head>
+<body>
+
+    <header class="history-nav">
+        <div class="nav-brand">
+            <a href="index.html">Dashboard</a>
+        </div>
+
+        <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="historyNavLinks">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="nav-links" id="historyNavLinks" aria-label="Primary Navigation">
+            <a href="index.html">Dashboard</a>
+            <a href="markets.html">Markets</a>
+            <a href="wallet.html">Wallet</a>
+            <a href="history.html" class="active">History</a>
+            <a href="settings.html">Settings</a>
+            <button type="button" class="nav-logout-btn" onclick="window.location.href='../index.html'">Logout</button>
+        </nav>
+    </header>
+
+    <div class="history-container">
+        <!-- Page Header -->
+        <div class="history-header">
+            <h2>Transaction History</h2>
+            <p>Monitor your recent deposits, withdrawals, and account activity.</p>
+        </div>
+
+        <!-- Quick Summary Cards -->
+        <div class="summary-cards">
+            <div class="card">
+                <h3>Total Deposited</h3>
+                <p class="amount positive" id="Tamount">Loading...</p>
+            </div>
+            <div class="card">
+                <h3>Total Withdrawn</h3>
+                <p class="amount negative" id="Tinvest">Loading...</p>
+            </div>
+            <div class="card">
+                <h3>Pending</h3>
+                <p class="amount pending" id="Tintrest">Loading...</p>
+            </div>
+        </div>
+
+        <!-- Filters Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <input type="text" id="search-bar" placeholder="Search transactions...">
+            </div>
+            <div class="filter-group">
+                <select id="type-filter">
+                    <option value="all">All Types</option>
+                    <option value="deposit">Deposit</option>
+                    <option value="withdrawal">Withdrawal</option>
+                </select>
+                <select id="status-filter">
+                    <option value="all">All Statuses</option>
+                    <option value="completed">Completed</option>
+                    <option value="pending">Pending</option>
+                    <option value="failed">Failed</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Transactions Table Wrapper -->
+        <div class="table-responsive">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body">
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: gray;">Connecting to storage data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="auth-check.js"></script>
+    <script src="history.js"></script>
+    <script>
+        (function () {
+            const toggleBtn = document.getElementById('menuToggleBtn');
+            const navLinks = document.getElementById('historyNavLinks');
+            if (!toggleBtn || !navLinks) return;
+
+            toggleBtn.addEventListener('click', function () {
+                const isOpen = navLinks.classList.toggle('open');
+                toggleBtn.setAttribute('aria-expanded', String(isOpen));
+            });
+        })();
+    </script>
+</body>
+</html>

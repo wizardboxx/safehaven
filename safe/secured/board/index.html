@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Global Leader Of Financial Investments</title>
+    <script>
+        // Load theme immediately to prevent flash
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/templatemo-crypto-style.css">
+    <link rel="stylesheet" href="css/templatemo-crypto-dashboard.css">
+    <link rel="icon" type="image/png" href="u3XWi6aL3NADGJ5fXsT1TXSwa6BRHuH99GWg2DwI.png">
+    <!--
+
+TemplateMo 609 Crypto Vault
+
+-->
+    <style>
+        .cv-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            padding: 0.75rem 1rem;
+            border-radius: 14px;
+            background: var(--card-bg, #121214);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+        }
+        .cv-top-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .cv-menu-btn {
+            background: transparent;
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+            color: var(--text-primary, #f4f4f5);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .cv-menu-btn span {
+            display: block;
+            width: 16px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 2px;
+        }
+        .cv-top-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text-primary, #f4f4f5);
+            margin: 0;
+        }
+        .cv-top-right {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .cv-account-card {
+            background: var(--card-bg, #131316);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+            border-radius: 18px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .cv-account-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .cv-account-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary, #f4f4f5);
+            margin: 0 0 0.55rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .cv-account-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+            color: var(--text-primary, #f4f4f5);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .cv-pills-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.65rem;
+        }
+        .cv-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+            color: var(--text-secondary, #d4d4d8);
+            border-radius: 999px;
+            padding: 0.25rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .cv-merchant-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary, #a1a1aa);
+            margin-bottom: 1.15rem;
+            cursor: pointer;
+        }
+        .cv-balance-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary, #a1a1aa);
+            margin-bottom: 0.35rem;
+        }
+        .cv-balance-main {
+            display: flex;
+            align-items: baseline;
+            gap: 0.45rem;
+            margin-bottom: 0.45rem;
+        }
+        .cv-balance-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary, #ffffff);
+            line-height: 1.1;
+        }
+        .cv-balance-code {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary, #a1a1aa);
+        }
+        .cv-balance-note {
+            font-size: 0.8rem;
+            color: var(--text-secondary, #a1a1aa);
+            margin: 0 0 1.25rem 0;
+            line-height: 1.45;
+        }
+        .cv-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.65rem;
+            text-align: center;
+        }
+        .cv-circle-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            background: transparent;
+            border: none;
+            color: var(--text-primary, #f4f4f5);
+            cursor: pointer;
+            padding: 0.25rem;
+            text-decoration: none;
+        }
+        .cv-circle-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .cv-circle-icon.primary-accent {
+            background: #b87333;
+            border-color: #b87333;
+            color: #ffffff;
+        }
+        .cv-circle-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .cv-circle-sub {
+            font-size: 0.7rem;
+            color: var(--text-secondary, #a1a1aa);
+        }
+
+        .cv-guide-box {
+            background: var(--card-bg, #131316);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .cv-guide-trigger {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary, #f4f4f5);
+            padding: 0.95rem 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            cursor: pointer;
+            text-align: left;
+        }
+        .cv-guide-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .cv-guide-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: rgba(184, 115, 51, 0.18);
+            color: #d48c46;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .cv-guide-content {
+            display: none;
+            padding: 0 1.15rem 1rem 1.15rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary, #a1a1aa);
+            line-height: 1.5;
+            border-top: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+            padding-top: 0.75rem;
+        }
+        .cv-guide-box.open .cv-guide-content {
+            display: block;
+        }
+
+        .cv-summary-card {
+            background: var(--card-bg, #131316);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.09));
+            border-radius: 16px;
+            padding: 0.5rem 1.15rem;
+            margin-bottom: 1.25rem;
+        }
+        .cv-summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+            font-size: 0.88rem;
+        }
+        .cv-summary-row:last-child {
+            border-bottom: none;
+        }
+        .cv-summary-key {
+            color: var(--text-secondary, #a1a1aa);
+        }
+        .cv-summary-val {
+            font-weight: 600;
+            color: var(--text-primary, #f4f4f5);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .cv-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .cv-modal-backdrop.open {
+            display: flex;
+        }
+        .cv-modal-dialog {
+            background: var(--card-bg, #18181b);
+            color: var(--text-primary, #f4f4f5);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+        .cv-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+        }
+        .cv-modal-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        .cv-modal-close {
+            background: transparent;
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+            color: var(--text-secondary, #a1a1aa);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .cv-modal-close:hover {
+            color: var(--text-primary, #ffffff);
+            border-color: var(--accent, #b87333);
+        }
+        .cv-modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            font-size: 0.9rem;
+        }
+        .cv-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.75rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
+        }
+        .cv-detail-label {
+            color: var(--text-secondary, #a1a1aa);
+            font-size: 0.82rem;
+        }
+        .cv-detail-value {
+            font-weight: 600;
+            color: var(--text-primary, #f4f4f5);
+        }
+        .cv-quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .cv-action-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+            background: rgba(184, 115, 51, 0.14);
+            color: var(--text-primary, #f4f4f5);
+            cursor: pointer;
+            text-decoration: none;
+            transition: opacity 0.15s ease;
+        }
+        .cv-action-pill:hover {
+            opacity: 0.88;
+        }
+        .cv-currency-select {
+            background: transparent;
+            color: inherit;
+            border: none;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+        .cv-currency-select option {
+            background: #18181b;
+            color: #f4f4f5;
+        }
+        .cv-mask-btn {
+            background: transparent;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0 0.2rem;
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            opacity: 0.85;
+        }
+        .cv-mask-btn:hover {
+            opacity: 1;
+        }
+        .transaction-item.clickable {
+            cursor: pointer;
+        }
+        .cv-toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--card-bg, #18181b);
+            color: var(--text-primary, #ffffff);
+            border: 1px solid var(--accent, #b87333);
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            z-index: 1100;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .cv-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Feedback -->
+    <div id="cvToast" class="cv-toast" role="status" aria-live="polite"></div>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon" id="sidebar-avatar">--</div>
+                <span class="logo-text">Dashboard</span>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-label">Main Menu</div>
+                <a href="index.html" class="nav-item active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="investment.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Investments
+                </a>
+                <a href="markets.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18"/>
+                        <path d="M7 14l4-4 3 3 6-6"/>
+                    </svg>
+                    Markets
+                </a>
+                <a href="wallet.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                        <line x1="1" y1="10" x2="23" y2="10"/>
+                    </svg>
+                    Wallet
+                </a>
+                <a href="history.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    History
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-label">Account</div>
+                <a href="settings.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <div class="theme-toggle-label">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        Light Mode
+                    </div>
+                    <div class="theme-switch" id="themeSwitch"></div>
+                </div>
+                <button class="logout-btn" onclick="window.location.href='../index.html'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+
+            <!-- Primary Account Card -->
+            <section class="cv-account-card" aria-label="Account overview">
+                <div class="cv-account-top">
+                    <div>
+                        <h2 class="cv-account-name" id="welcome-name">LOADING...</h2>
+                        <div class="cv-pills-row">
+                            <span class="cv-pill" id="cvModePill">Simulated</span>
+                            <span class="cv-pill">
+                                <select id="currencySelector" class="cv-currency-select" aria-label="Display Currency">
+                                    <option value="USD">USD</option>
+                                    <option value="USDT">USDT</option>
+                                    <option value="BTC">BTC</option>
+                                </select>
+                            </span>
+                            <span class="cv-pill" id="welcome-handle">Main</span>
+                        </div>
+                        <div class="cv-merchant-row" id="cvCopyMerchantBtn" title="Copy Merchant ID">
+                            <span># <strong id="cvMerchantShort">—</strong></span>
+                            <span aria-hidden="true">❐</span>
+                        </div>
+                    </div>
+                    <div class="cv-account-avatar" id="main-profile-avatar" title="View Account Profile">--</div>
+                </div>
+
+                <div class="cv-balance-label">
+                    <span>Available balance</span>
+                    <button type="button" id="toggleMaskBtn" class="cv-mask-btn" title="Hide or Show Balances" aria-label="Toggle balance visibility">
+                        <svg id="eyeIconSvg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="cv-balance-main">
+                    <span class="cv-balance-amount" id="Tamount">$0.00</span>
+                    <span class="cv-balance-code" id="cvBalanceCurrencyCode">USD</span>
+                </div>
+
+                <p class="cv-balance-note">
+                    This is the balance available for withdrawals, transfers, savings, and investments.
+                </p>
+
+                <div class="cv-actions-grid">
+                    <a href="wallet.html" class="cv-circle-action">
+                        <span class="cv-circle-icon primary-accent">↓</span>
+                        <span class="cv-circle-title">Deposit</span>
+                        <span class="cv-circle-sub">Add funds</span>
+                    </a>
+                    <a href="wallet.html" class="cv-circle-action">
+                        <span class="cv-circle-icon">↑</span>
+                        <span class="cv-circle-title">Withdraw</span>
+                        <span class="cv-circle-sub">Send out</span>
+                    </a>
+                    <a href="investment.html" class="cv-circle-action">
+                        <span class="cv-circle-icon">⇄</span>
+                        <span class="cv-circle-title">Investment</span>
+                        <span class="cv-circle-sub">To a user</span>
+                    </a>
+                    <a href="markets.html" class="cv-circle-action" id="cvHistoryActionBtn">
+                        <span class="cv-circle-icon">☰</span>
+                        <span class="cv-circle-title">Market</span>
+                        <span class="cv-circle-sub">View activity</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- How This Account Works Accordion -->
+            <section class="cv-guide-box" id="cvGuideAccordion">
+                <button type="button" class="cv-guide-trigger" id="cvGuideToggleBtn" aria-expanded="false">
+                    <span class="cv-guide-left">
+                        <span class="cv-guide-badge">i</span>
+                        <span>
+                            <strong style="display:block;font-size:0.88rem;">How this account works</strong>
+                            <span style="font-size:0.76rem;color:var(--text-secondary);">A quick guide to your balance, Merchant ID, and transactions.</span>
+                        </span>
+                    </span>
+                    <span id="cvGuideChevron" style="color:var(--text-secondary);">⌄</span>
+                </button>
+                <div class="cv-guide-content">
+                    Your available balance reflects funds ready for withdrawals, transfers, savings, and investments. Use the currency selector to view values in USD, USDT, or BTC, or click the eye icon to mask amounts. Select any transaction below to inspect its receipt.
+                </div>
+            </section>
+
+            <!-- Account Breakdown Summary Card -->
+            <section class="cv-summary-card" aria-label="Account summary breakdown">
+                <div class="cv-summary-row">
+                    <span class="cv-summary-key">Savings</span>
+                    <span class="cv-summary-val" id="Tintrest">$0.00</span>
+                </div>
+                <div class="cv-summary-row">
+                    <span class="cv-summary-key">Investments</span>
+                    <span class="cv-summary-val" id="Tinvest">$0.00</span>
+                </div>
+                <div class="cv-summary-row">
+                    <span class="cv-summary-key">Currency</span>
+                    <span class="cv-summary-val" id="cvSummaryCurrency">USD</span>
+                </div>
+                <div class="cv-summary-row">
+                    <span class="cv-summary-key">Merchant ID</span>
+                    <span class="cv-summary-val" id="cvSummaryMerchantRow" style="cursor:pointer;">
+                        <span id="cvMerchantFull">—</span>
+                        <span aria-hidden="true">❐</span>
+                    </span>
+                </div>
+            </section>
+
+            <!-- Hidden/Secondary Counters Preserved for Script Compatibility -->
+            <span id="tx-count" style="display:none;">0</span>
+            <span id="tx-pending-summary" style="display:none;">Recorded in account</span>
+
+            <!-- Transactions Row
+            <div class="transactions-row">
+                <!-- Recent Transactions 
+                <div class="card transactions-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Transactions</h2>
+                        <a href="#" class="view-all" id="viewAllTransactionsBtn">View All</a>
+                    </div>
+                    <div class="transactions-list" id="transactions-list">
+                        <div class="transaction-item"><div class="transaction-details"><span class="transaction-title">Loading transactions...</span></div></div>
+                    </div>
+                </div>
+                 -->
+
+                <!-- Portfolio Health -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Portfolio Health</h2>
+                    </div>
+                    <div class="gauge-container">
+                        <svg class="gauge" viewBox="0 0 120 80">
+                            <defs>
+                                <linearGradient id="gaugeGradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#c27878"/>
+                                    <stop offset="50%" style="stop-color:#c9a878"/>
+                                    <stop offset="100%" style="stop-color:#6b8e6b"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M15,70 A45,45 0 0,1 105,70" fill="none" stroke="var(--border)" stroke-width="10" stroke-linecap="round"/>
+                            <path d="M15,70 A45,45 0 0,1 105,70" fill="none" stroke="url(#gaugeGradient1)" stroke-width="10" stroke-linecap="round" stroke-dasharray="120 141"/>
+                            <circle cx="89" cy="45" r="6" fill="#6b8e6b"/>
+                        </svg>
+                        <div class="gauge-value">85%</div>
+                        <div class="gauge-label">Excellent</div>
+                    </div>
+                </div>
+
+                <!-- Top Movers -->
+                <div class="card movers-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Top Movers</h2>
+                        <div class="movers-tabs" id="moversTabs">
+                            <button class="movers-tab active" data-tab="gainers">Gainers</button>
+                            <button class="movers-tab" data-tab="losers">Losers</button>
+                        </div>
+                    </div>
+                    <div class="movers-list" id="moversList">
+                        <div class="mover-item">
+                            <div class="mover-rank">1</div>
+                            <div class="mover-coin">
+                                <div class="coin-icon sol">◎</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Solana</span>
+                                    <span class="coin-symbol">SOL</span>
+                                </div>
+                            </div>
+                            <div class="mover-data">
+                                <span class="mover-price">$98.42</span>
+                                <span class="mover-change positive">+12.4%</span>
+                            </div>
+                        </div>
+                        <div class="mover-item">
+                            <div class="mover-rank">2</div>
+                            <div class="mover-coin">
+                                <div class="coin-icon doge">Ð</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Dogecoin</span>
+                                    <span class="coin-symbol">DOGE</span>
+                                </div>
+                            </div>
+                            <div class="mover-data">
+                                <span class="mover-price">$0.082</span>
+                                <span class="mover-change positive">+8.5%</span>
+                            </div>
+                        </div>
+                        <div class="mover-item">
+                            <div class="mover-rank">3</div>
+                            <div class="mover-coin">
+                                <div class="coin-icon btc">₿</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Bitcoin</span>
+                                    <span class="coin-symbol">BTC</span>
+                                </div>
+                            </div>
+                            <div class="mover-data">
+                                <span class="mover-price">$43,256</span>
+                                <span class="mover-change positive">+8.2%</span>
+                            </div>
+                        </div>
+                        <div class="mover-item">
+                            <div class="mover-rank">4</div>
+                            <div class="mover-coin">
+                                <div class="coin-icon eth">Ξ</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Ethereum</span>
+                                    <span class="coin-symbol">ETH</span>
+                                </div>
+                            </div>
+                            <div class="mover-data">
+                                <span class="mover-price">$2,284</span>
+                                <span class="mover-change positive">+6.5%</span>
+                            </div>
+                        </div>
+                        <div class="mover-item">
+                            <div class="mover-rank">5</div>
+                            <div class="mover-coin">
+                                <div class="coin-icon ada">₳</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Cardano</span>
+                                    <span class="coin-symbol">ADA</span>
+                                </div>
+                            </div>
+                            <div class="mover-data">
+                                <span class="mover-price">$0.52</span>
+                                <span class="mover-change positive">+5.1%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Watchlist -->
+                <div class="card watchlist-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Watchlist</h2>
+                        <a href="markets.html" class="add-btn" style="text-decoration:none;">+ Add</a>
+                    </div>
+                    <div class="watchlist">
+                        <div class="watchlist-item">
+                            <div class="watchlist-coin">
+                                <div class="coin-icon btc">₿</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Bitcoin</span>
+                                    <span class="coin-symbol">BTC</span>
+                                </div>
+                            </div>
+                            <div class="watchlist-data">
+                                <span class="coin-price">$43,256</span>
+                                <span class="coin-change positive">+2.34%</span>
+                            </div>
+                            <svg class="sparkline" viewBox="0 0 50 20">
+                                <polyline points="0,15 8,12 16,14 24,8 32,10 40,5 50,7" fill="none" stroke="#6b8e6b" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="watchlist-coin">
+                                <div class="coin-icon eth">Ξ</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Ethereum</span>
+                                    <span class="coin-symbol">ETH</span>
+                                </div>
+                            </div>
+                            <div class="watchlist-data">
+                                <span class="coin-price">$2,284</span>
+                                <span class="coin-change positive">+1.87%</span>
+                            </div>
+                            <svg class="sparkline" viewBox="0 0 50 20">
+                                <polyline points="0,12 8,10 16,13 24,9 32,11 40,6 50,8" fill="none" stroke="#6b8e6b" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="watchlist-coin">
+                                <div class="coin-icon xrp">✕</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">XRP</span>
+                                    <span class="coin-symbol">XRP</span>
+                                </div>
+                            </div>
+                            <div class="watchlist-data">
+                                <span class="coin-price">$0.62</span>
+                                <span class="coin-change negative">-1.24%</span>
+                            </div>
+                            <svg class="sparkline" viewBox="0 0 50 20">
+                                <polyline points="0,8 8,10 16,7 24,12 32,9 40,14 50,12" fill="none" stroke="#c27878" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="watchlist-coin">
+                                <div class="coin-icon doge">Ð</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Dogecoin</span>
+                                    <span class="coin-symbol">DOGE</span>
+                                </div>
+                            </div>
+                            <div class="watchlist-data">
+                                <span class="coin-price">$0.082</span>
+                                <span class="coin-change positive">+5.67%</span>
+                            </div>
+                            <svg class="sparkline" viewBox="0 0 50 20">
+                                <polyline points="0,16 8,14 16,12 24,10 32,8 40,5 50,3" fill="none" stroke="#6b8e6b" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="watchlist-item">
+                            <div class="watchlist-coin">
+                                <div class="coin-icon dot">●</div>
+                                <div class="coin-info">
+                                    <span class="coin-name">Polkadot</span>
+                                    <span class="coin-symbol">DOT</span>
+                                </div>
+                            </div>
+                            <div class="watchlist-data">
+                                <span class="coin-price">$7.45</span>
+                                <span class="coin-change positive">+3.21%</span>
+                            </div>
+                            <svg class="sparkline" viewBox="0 0 50 20">
+                                <polyline points="0,14 8,12 16,15 24,10 32,8 40,6 50,9" fill="none" stroke="#6b8e6b" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <footer class="copyright">
+                Copyright © 2026
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modal for Transaction Receipts, Full History, Account Profile, and Notifications -->
+    <div id="cvModalBackdrop" class="cv-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cvModalTitle">
+        <div class="cv-modal-dialog">
+            <div class="cv-modal-header">
+                <h3 class="cv-modal-title" id="cvModalTitle">Details</h3>
+                <button type="button" class="cv-modal-close" id="cvModalCloseBtn" aria-label="Close modal">✕</button>
+            </div>
+            <div class="cv-modal-body" id="cvModalBody"></div>
+        </div>
+    </div>
+
+
+    <script src="js/templatemo-crypto-script.js"></script>
+<script src="auth-check.js"></script>
+<script src="index.js"></script>
+
+</body>
+</html>

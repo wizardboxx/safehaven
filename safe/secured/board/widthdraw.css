@@ -1,0 +1,251 @@
+/* ==========================================================================
+   CryptoVault - Dedicated Withdrawal Sub-System Interface Styles
+   ========================================================================== */
+
+.withdraw-flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.custom-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.custom-input-wrapper input, 
+.custom-input-wrapper select {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.custom-input-wrapper select {
+    cursor: pointer;
+}
+
+.custom-input-wrapper input:focus, 
+.custom-input-wrapper select:focus {
+    border-color: var(--accent-copper);
+}
+
+.input-suffix {
+    position: absolute;
+    right: 16px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent-copper);
+    pointer-events: none;
+}
+
+.max-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-copper);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.max-badge:hover {
+    color: var(--accent-copper-light, #d28c4b);
+}
+
+.submit-withdraw-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent-gradient);
+    color: #1c1c1e;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    margin-top: 12px;
+}
+
+.submit-withdraw-btn:hover {
+    opacity: 0.95;
+}
+
+/* ========================================
+   Receipt Statement Processing Cards
+   ======================================== */
+.receipt-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    height: max-content;
+}
+
+.receipt-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+}
+
+.receipt-item span:last-child {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.receipt-divider {
+    height: 1px;
+    background-color: var(--border);
+    margin: 8px 0 16px 0;
+}
+
+.receipt-item.highlighted span:first-child {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.receipt-item.highlighted span:last-child {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-copper);
+}
+
+.withdrawing-notice-box {
+    background-color: rgba(194, 120, 120, 0.04);
+    border: 1px dashed rgba(194, 120, 120, 0.3);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    gap: 10px;
+    color: var(--loss);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 16px;
+}
+
+.withdrawing-notice-box p {
+    margin: 0;
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   Transaction Badges & List Styles
+   ======================================== */
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.transaction-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.transaction-item:last-child {
+    border-bottom: none;
+}
+
+.transaction-icon.withdraw-badge {
+    background-color: rgba(194, 120, 120, 0.2);
+    color: var(--loss);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.transaction-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.transaction-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.transaction-date {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.transaction-amount.negative {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--loss);
+}
+
+.copyright-footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* ========================================
+   Responsive Media Queries Breakdown
+   ======================================== */
+@media (max-width: 1024px) {
+    .withdraw-flow-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -280px;
+        width: 280px;
+        height: 100vh;
+        z-index: 999;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+}

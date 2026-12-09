@@ -6,9 +6,18 @@ const multer = require("multer");
 const PORT = process.env.PORT || 3000;
 
 const app = express();
-app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cors({
+    origin: [
+        "https://safehavensecured.netlify.app",
+        "https://safehavenbroker.netlify.app",
+        "https://safehavenstocks.netlify.app"
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 app.use(express.static("public"));
 app.use(express.static(__dirname));

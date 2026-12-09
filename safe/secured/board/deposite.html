@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Funds - CryptoVault</title>
+    <script>
+        // Load theme immediately to prevent flash
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+    <link rel="icon" type="image/png" href="ico.png">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/templatemo-crypto-style.css">
+    <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
+    <link rel="stylesheet" href="deposit.css">
+</head>
+<body>
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu">
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="dashboard">
+        <!-- Sidebar Navigation Layout -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon" id="sidebar-avatar"></div>
+                <span class="logo-text" id="welcome-name"></span>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-label">Main Menu</div>
+                <a href="index.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="markets.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Markets
+                </a>
+                <a href="wallet.html" class="nav-item active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                        <line x1="1" y1="10" x2="23" y2="10"/>
+                    </svg>
+                    Wallet
+                </a>
+            </nav>
+
+            <nav class="nav-section">
+                <div class="nav-label">Account</div>
+                <a href="settings.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                    </svg>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="theme-toggle">
+                    <div class="theme-toggle-label">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                        </svg>
+                        Light Mode
+                    </div>
+                    <div class="theme-switch" id="themeSwitch"></div>
+                </div>
+                <button class="logout-btn" onclick="window.location.href='../index.html'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Deposit Funds</h1>
+                <p>Transfer crypto assets securely into your decentralized investment wallet</p>
+            </div>
+
+            <!-- Two-Column Flow Form Configuration -->
+            <div class="deposit-flow-grid">
+                
+                <!-- Left Input Management Block -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">1. Choose Asset Route</h2>
+                    </div>
+                    
+                    <label class="form-label">Selected Token</label>
+                    <div class="crypto-selector-group">
+                        <div class="crypto-select-card active" onclick="setDepositToken('BTC', 'Bitcoin Network (BTC)', 'bc1qxd0r725cacfl72c2sywegc3a7gl3qdrjsycpxv', 0.0005, '3 Confirmations')">
+                            <div class="crypto-select-icon btc">₿</div>
+                            <span class="crypto-select-title">Bitcoin</span>
+                            <span class="crypto-select-ticker">BTC</span>
+                        </div>
+                        <div class="crypto-select-card" onclick="setDepositToken('ETH', 'Ethereum (ERC20)', '0x1c83D0663F9520309Ed2Cb730953d4aD76B7CD73', 0.005, '12 Confirmations')">
+                            <div class="crypto-select-icon eth">Ξ</div>
+                            <span class="crypto-select-title">Ethereum</span>
+                            <span class="crypto-select-ticker">ETH</span>
+                        </div>
+                        <div class="crypto-select-card" onclick="setDepositToken('USDT', 'Tether (ERC20)', '0x1c83D0663F9520309Ed2Cb730953d4aD76B7CD73', 10.0, '6 Confirmations')">
+                            <div class="crypto-select-icon usdt">₮</div>
+                            <span class="crypto-select-title">Tether</span>
+                            <span class="crypto-select-ticker">USDT</span>
+                        </div>
+                        <div class="crypto-select-card" onclick="setDepositToken('SOL', 'Solana Network', 'DFcpxEfZ3kVN3yYhfrsxzCP8vnd4urPa14zaAPhGsxJS', 0.1, '1 Confirmation')">
+                            <div class="crypto-select-icon sol">◎</div>
+                            <span class="crypto-select-title">Solana</span>
+                            <span class="crypto-select-ticker">SOL</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="networkSelection">Target Blockchain Network</label>
+                        <div class="custom-input-wrapper">
+                            <select id="networkSelection">
+                                <option id="primaryNetName" value="native">Bitcoin Network (BTC)</option>
+                                <option value="bep20">BNB Smart Chain (BEP20)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group margin-top-large">
+                        <label class="form-label" for="amountCalculator">Amount Intended to Deposit</label>
+                        <div class="custom-input-wrapper">
+                            <input type="number" id="amountCalculator" placeholder="0.00" step="any" oninput="runValueEstimation()">
+                            <span class="input-suffix" id="inputTickerLabel">BTC</span>
+                        </div>
+                        <div class="value-estimation-text" id="usdValueEstimate">≈ $0.00 USD</div>
+                    </div>
+
+                    <div class="payment-notice-box">
+                        <div class="payment-notice-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                        </div>
+                        <div class="payment-notice-text">
+                            Please direct transfers exclusively to this calculated destination string. Providing incompatible blockchain nodes or mismatching assets will trigger systemic terminal coin write-offs.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Transaction Output Display Block -->
+                <div class="card qr-card-flex">
+				
+				
+				                <!-- Right Transaction Output Display Block -->
+                <div class="card qr-card-flex">
+                    <h2 class="card-title margin-bottom-small" id="qrCardHeading">Scan to Deposit BTC</h2>
+                    <div class="network-badge" id="qrNetworkBadgeLabel">Bitcoin Network (BTC)</div>
+                    
+                    <div class="qr-wrapper-box">
+                        <img src="bit.jpg" alt="Deposit Destination QR Code" id="depositBarcodeImg" style="max-width: 220px; width: 100%; height: auto; object-fit: contain; border-radius: 6px; background-color: #ffffff; padding: 6px;">
+                    </div>
+
+                    <div class="address-box-wrapper">
+                        <div class="address-string" id="activeAddressOutput">bc1qxd0r725cacfl72c2sywegc3a7gl3qdrjsycpxv</div>
+                        <button class="address-copy-btn" id="copyStringAction" onclick="executeAddressClipboardCopy()" aria-label="Copy Address">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="deposit-meta-row">
+                        <span>Minimum Limit:</span>
+                        <strong id="minDepositValueText">0.0005 BTC</strong>
+                    </div>
+                    <div class="deposit-meta-row margin-top-small">
+                        <span>Arrival Guarantee:</span>
+                        <strong id="expectedBlocksText">3 Confirmations</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Summary List Section -->
+           
+
+           
+			
+			
+
+    <script src="js/templatemo-crypto-script.js"></script>
+    <script src="auth-check.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const userProfile = await checkSessionAndLoadProfile();
+    
+    if (userProfile) {
+       console.log("Deposit page loaded for user:", userProfile.name);
+       // You can safely use userProfile.email, userProfile.address, etc. here!
+    }
+  });
+</script>
+	<script>
+	// Real-time market valuation configuration matrix tracking
+const spotPriceMatrix = { BTC: 64150, ETH: 3420, USDT: 1.00, SOL: 145 };
+
+function setDepositToken(ticker, networkLabel, nodeString, baseMin, blocksDesc) {
+    // Purge active highlights across node selectors
+    document.querySelectorAll('.crypto-select-card').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Bind dynamic background frame styles
+    if(event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
+
+    // Refresh active data fields
+    document.getElementById('inputTickerLabel').innerText = ticker;
+    document.getElementById('qrCardHeading').innerText = 'Scan to Deposit ' + ticker;
+    document.getElementById('qrNetworkBadgeLabel').innerText = networkLabel;
+    document.getElementById('activeAddressOutput').innerText = nodeString;
+    document.getElementById('primaryNetName').innerText = networkLabel;
+    document.getElementById('minDepositValueText').innerText = baseMin + ' ' + ticker;
+    document.getElementById('expectedBlocksText').innerText = blocksDesc;
+
+    runValueEstimation();
+}
+
+function runValueEstimation() {
+    const currentTicker = document.getElementById('inputTickerLabel').innerText;
+    const enteredAmount = parseFloat(document.getElementById('amountCalculator').value) || 0;
+    const targetRate = spotPriceMatrix[currentTicker] || 0;
+    const convertedUsd = enteredAmount * targetRate;
+
+    document.getElementById('usdValueEstimate').innerText = '≈ $' + convertedUsd.toLocaleString(undefined, {
+        minimumFractionDigits: 2, 
+        maximumFractionDigits: 2
+    }) + ' USD';
+}
+
+function executeAddressClipboardCopy() {
+    const dataString = document.getElementById('activeAddressOutput').innerText;
+    navigator.clipboard.writeText(dataString).then(() => {
+        alert('Copied!');
+    });
+}
+
+	</script>
+</body>
+
+
+			
+			</html>
+
