@@ -35,10 +35,10 @@
 
     <div class="dashboard">
         <!-- Sidebar Navigation Layout -->
-        <aside class="sidebar" id="sidebar">
+          <aside class="sidebar" id="sidebar">
             <div class="logo">
-                <div class="logo-icon" id="sidebar-avatar"></div>
-                <span class="logo-text" id="welcome-name"></span>
+                <div class="logo-icon" id="sidebar-avatar">--</div>
+                <span class="logo-text" id="welcome-name">Dashboard</span>
             </div>
 
             <nav class="nav-section">
@@ -52,9 +52,16 @@
                     </svg>
                     Dashboard
                 </a>
-                <a href="markets.html" class="nav-item">
+                <a href="investment.html" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Investments
+                </a>
+                <a href="markets.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18"/>
+                        <path d="M7 14l4-4 3 3 6-6"/>
                     </svg>
                     Markets
                 </a>
@@ -64,6 +71,13 @@
                         <line x1="1" y1="10" x2="23" y2="10"/>
                     </svg>
                     Wallet
+                </a>
+                <a href="history.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    History
                 </a>
             </nav>
 
@@ -85,12 +99,18 @@
                             <circle cx="12" cy="12" r="5"/>
                             <line x1="12" y1="1" x2="12" y2="3"/>
                             <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                         </svg>
                         Light Mode
                     </div>
                     <div class="theme-switch" id="themeSwitch"></div>
                 </div>
-                <button class="logout-btn" onclick="window.location.href='../index.html'">
+                <button class="logout-btn" onclick="logoutUser()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>

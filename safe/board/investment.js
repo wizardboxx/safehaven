@@ -451,7 +451,7 @@
         }
 
         try {
-            const res = await fetch(`/api/user-dashboard?email=${encodeURIComponent(email)}`, {
+            const res = await fetch(`https://safehaven-qguy.onrender.com/api/user-dashboard?email=${encodeURIComponent(email)}`, {
                 cache: 'no-store',
                 headers: { 'Accept': 'application/json' }
             });
@@ -512,7 +512,7 @@
         if (!stock) throw new Error('Select a stock first.');
         if (!Number.isFinite(amountUsd) || amountUsd <= 0) throw new Error('Enter a valid amount.');
 
-        const response = await fetch('/api/investments/trade', {
+        const response = await fetch('https://safehaven-qguy.onrender.com/api/investments/trade', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify({
