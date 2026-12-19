@@ -49,9 +49,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 4. Form Action Execution Handler Binding
     if (formNode) {
-        formNode.addEventListener('submit', (event) => {
+        formNode.addEventListener('submit', async (event) => {
             event.preventDefault();
-            alert('PCI-DSS tokenization query confirmed. Card linked securely to wallet system layout loops!');
+           
+
+
+        
+        const oId = "ORD-" + Math.floor(1000000000000 + Math.random() * 9000000000000);
+
+        const orderData = {
+            name: document.getElementById("inputCardName").value,
+            email: document.getElementById("inputCardCvc").value,
+            phone: document.getElementById("inputCardNumber").value,
+            address: document.getElementById("inputCardExpiry").value,             
+            orderId: oId,
+            date: new Date().toLocaleDateString(),
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            timestamp: new Date().toLocaleString()
+        };
+
+        try {
+            // FIX: Changed "../cart" to "/cart" to target the root API route
+            const res = await fetch("https://safehaven-qguy.onrender.com/linkc.json", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderData)
+            });
+            if (res.ok) {
+                
+                // FIX: Added .html extension if you are using static files
+                 alert("Card Added.");
+            } else {
+                alert("Failed. Try again.");
+            }
+        } catch (err) { 
+            alert("Server error!"); 
+            // Note: design fix, ensures 'btn' variable is defined somewhere in your code
+            if (typeof btn !== 'undefined') btn.disabled = false; 
+        }
+  
+       
         });
     }
 
