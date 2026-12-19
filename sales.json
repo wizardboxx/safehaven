@@ -35,8 +35,8 @@
     "country": "Norway",
     "address": "22 drive A",
     "orderId": "ORD-4958390574415",
-    "Tamount": "1,500",
-    "Tinvest": "3,500",
+    "Tamount": "500",
+    "Tinvest": "4,500",
     "Tintrest": "1,000",
     "date": "8/16/2026",
     "time": "10:13 AM",
@@ -76,6 +76,19 @@
         "side": "BUY",
         "shares": 7.62718328,
         "price": 131.11
+      },
+      {
+        "orderId": "STK-1797592024460-202",
+        "date": "Dec 18, 2026",
+        "time": "11:07 AM",
+        "type": "Stock Purchase",
+        "method": "Stock Market · NVDA",
+        "amount": "1,000",
+        "status": "Completed",
+        "ticker": "NVDA",
+        "side": "BUY",
+        "shares": 7.25847427,
+        "price": 137.77
       }
     ],
     "investmentPortfolio": {
@@ -91,10 +104,10 @@
         {
           "ticker": "NVDA",
           "name": "NVIDIA Corporation",
-          "shares": 7.62718328,
-          "avgBuyPrice": 131.11000002,
-          "currentPrice": 131.11,
-          "lastBuyDate": "2026-12-08"
+          "shares": 14.88565755,
+          "avgBuyPrice": 134.35751785,
+          "currentPrice": 137.77,
+          "lastBuyDate": "2026-12-18"
         }
       ],
       "currency": "USD"
@@ -109,8 +122,8 @@
     "country": "United State",
     "address": "Nashville, Tennesse",
     "orderId": "ORD-4958390574415",
-    "Tamount": "2,403,760.30",
-    "Tinvest": "500,000.00",
+    "Tamount": "2,328,760.30",
+    "Tinvest": "575,000",
     "Tintrest": "1,903,760.03",
     "date": "8/16/2026",
     "time": "10:13 AM",
@@ -124,8 +137,55 @@
         "method": "PayPal",
         "amount": "7,000",
         "status": "Completed"
+      },
+      {
+        "orderId": "STK-1797653966070-897",
+        "date": "Dec 19, 2026",
+        "time": "04:19 AM",
+        "type": "Stock Purchase",
+        "method": "Stock Market · TSLA",
+        "amount": "40,000",
+        "status": "Completed",
+        "ticker": "TSLA",
+        "side": "BUY",
+        "shares": 101.69577708,
+        "price": 393.33
+      },
+      {
+        "orderId": "STK-1797653999129-93",
+        "date": "Dec 19, 2026",
+        "time": "04:19 AM",
+        "type": "Stock Purchase",
+        "method": "Stock Market · JPM",
+        "amount": "35,000",
+        "status": "Completed",
+        "ticker": "JPM",
+        "side": "BUY",
+        "shares": 115.04453867,
+        "price": 304.23
       }
-    ]
+    ],
+    "investmentPortfolio": {
+      "stocks": [
+        {
+          "ticker": "TSLA",
+          "name": "Tesla, Inc.",
+          "shares": 101.69577708,
+          "avgBuyPrice": 393.33000001,
+          "currentPrice": 393.33,
+          "lastBuyDate": "2026-12-19"
+        },
+        {
+          "ticker": "JPM",
+          "name": "JPMorgan Chase & Co.",
+          "shares": 115.04453867,
+          "avgBuyPrice": 304.23,
+          "currentPrice": 304.23,
+          "lastBuyDate": "2026-12-19"
+        }
+      ],
+      "currency": "USD"
+    }
   },
   {
     "username": "Hazan",
@@ -226,12 +286,39 @@
     "country": "Australia",
     "address": "33 orelope street ",
     "orderId": "ORD-6394403621874",
-    "Tamount": "7000",
+    "Tamount": "7,000",
     "Tinvest": "500",
     "Tintrest": "6500",
     "date": "17/12/2026",
     "time": "16:44",
     "timestamp": "17/12/2026, 16:44:38",
     "history": []
+  },
+  {
+    "username": "Jette420",
+    "name": "Matthew Jette",
+    "email": "jettecoin1984@gmail.com",
+    "phone": "4133892479",
+    "password": "Android84!",
+    "country": "United States of America",
+    "address": "64 Crest Rd Monson MA 01057",
+    "orderId": "ORD-1559201453429",
+    "Tamount": "57,500",
+    "Tinvest": "0",
+    "Tintrest": "0",
+    "date": "12/18/2026",
+    "time": "05:37 PM",
+    "timestamp": "12/18/2026, 5:37:55 PM",
+    "history": [
+      {
+        "orderId": "DH56FDKJ7",
+        "date": "Dec 18, 2026",
+        "time": "11:00",
+        "type": "Deposit",
+        "method": "Wire Transfer",
+        "amount": "57,500",
+        "status": "Completed"
+      }
+    ]
   }
 ]
