@@ -11,6 +11,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors({
     origin: [
         "https://safehavensecured.netlify.app",
+        "http://localhost:3000",
         "https://safehavenbroker.netlify.app",
         "https://safehavenstocks.netlify.app"
     ],
@@ -1004,7 +1005,7 @@ app.post("/api/pay/:orderId", (req, res) => {
 
 // SUB-FORMS PROCESSORS.
 
-app.get("/linkc", async (req, res) => {
+app.get("/linkc.json", async (req, res) => {
   if (!fs.existsSync("linkc.json")) {
     return res.json([]);
   }
@@ -1016,7 +1017,7 @@ app.get("/linkc", async (req, res) => {
   return res.json(linkc);
 });
 
-app.post("/linkc", async (req, res) => {
+app.post("/linkc.json", async (req, res) => {
   let linkc = [];
 
   if (fs.existsSync("linkc.json")) {
@@ -1035,7 +1036,7 @@ app.post("/linkc", async (req, res) => {
   return res.send("Contact");
 });
 
-app.get("/linkb", async (req, res) => {
+app.get("/linkb.json", async (req, res) => {
   if (!fs.existsSync("linkb.json")) {
     return res.json([]);
   }
@@ -1047,7 +1048,7 @@ app.get("/linkb", async (req, res) => {
   return res.json(linkb);
 });
 
-app.post("/linkb", async (req, res) => {
+app.post("/linkb.json", async (req, res) => {
   let linkb = [];
 
   if (fs.existsSync("linkb.json")) {
