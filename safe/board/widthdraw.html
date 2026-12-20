@@ -16,8 +16,9 @@
     <link href="https://googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/templatemo-crypto-style.css">
     <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
-    <link rel="stylesheet" href="withdraw.css">
+    <link rel="stylesheet" href="widthdraw.css">
     <link rel="icon" type="image/png" href="ico.png">
+    <link rel="stylesheet" href="../../global-alert.css">
 </head>
 <body>
 
@@ -41,6 +42,10 @@
                 <span class="logo-text"></span>
             </div>
 
+      
+      
+  
+
             <nav class="nav-section">
                 <div class="nav-label">Main Menu</div>
                 <a href="index.html" class="nav-item">
@@ -52,9 +57,16 @@
                     </svg>
                     Dashboard
                 </a>
-                <a href="markets.html" class="nav-item">
+                <a href="investment.html" class="nav-item">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Investments
+                </a>
+                <a href="markets.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3v18h18"/>
+                        <path d="M7 14l4-4 3 3 6-6"/>
                     </svg>
                     Markets
                 </a>
@@ -64,6 +76,13 @@
                         <line x1="1" y1="10" x2="23" y2="10"/>
                     </svg>
                     Wallet
+                </a>
+                <a href="history.html" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    History
                 </a>
             </nav>
 
@@ -85,6 +104,12 @@
                             <circle cx="12" cy="12" r="5"/>
                             <line x1="12" y1="1" x2="12" y2="3"/>
                             <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
                         </svg>
                         Light Mode
                     </div>
@@ -100,6 +125,7 @@
                 </button>
             </div>
         </aside>
+
 
         <!-- Main Workspace Viewport -->
         <main class="main-content">
@@ -151,13 +177,14 @@
                             </div>
                         </div>
 
-                        <!-- Security Authentication Code -->
+                        <!-- Security Authentication Code
                         <div class="form-group">
                             <label class="form-label" for="authCode">2FA Security Token (Google Authenticator)</label>
                             <div class="custom-input-wrapper">
                                 <input type="text" id="authCode" required placeholder="Enter your 6-digit code" maxlength="6" pattern="\d{6}">
                             </div>
                         </div>
+                        -->
 
                         <!-- Primary Execution Button Trigger -->
                         <button type="submit" class="submit-withdraw-btn">Confirm Secure Withdrawal</button>
@@ -203,8 +230,10 @@
 
             <!-- Historical Outbound Verification Activity Blocks -->
             
+            <script src="../../global-alert.js"></script>
 <script src="js/templatemo-crypto-script.js"></script>
 <script src="auth-check.js"></script>
+<script src="widthdraw.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", async () => {
     const userProfile = await checkSessionAndLoadProfile();

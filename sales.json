@@ -1,42 +1,15 @@
 [
   {
-    "username": "Ginn",
-    "name": "gram bank",
-    "email": "ggg@gmail.com",
-    "phone": "888888",
-    "Tamount": "70,000",
-    "Tinvest": "40,000",
-    "Tintrest": "20,000",
-    "password": "11111",
-    "country": "Algeria",
-    "address": "Ajah lagos",
-    "orderId": "ORD-5736852222233",
-    "date": "8/16/2026",
-    "time": "06:54 AM",
-    "timestamp": "8/16/2026, 6:54:11 AM",
-    "history": [
-      {
-        "orderId": "TXN-24141",
-        "date": "Aug 16, 2026",
-        "time": "05:14 PM",
-        "type": "Deposit",
-        "method": "System Ledger",
-        "amount": "1,000",
-        "status": "Completed"
-      }
-    ]
-  },
-  {
     "username": "BigHommie",
-    "name": "Sammie Chi",
+    "name": "Sammie Choel",
     "email": "sam@gmail.com",
     "phone": "123467",
     "password": "qqqqq",
     "country": "Norway",
     "address": "22 drive A",
     "orderId": "ORD-4958390574415",
-    "Tamount": "500",
-    "Tinvest": "4,500",
+    "Tamount": "490",
+    "Tinvest": "4,510",
     "Tintrest": "1,000",
     "date": "8/16/2026",
     "time": "10:13 AM",
@@ -111,6 +84,35 @@
         }
       ],
       "currency": "USD"
+    },
+    "staking": {
+      "stakes": [
+        {
+          "stakeId": "STK-1797761231396-5306",
+          "planId": "ethereum",
+          "planName": "Ethereum 2.0",
+          "ticker": "ETH",
+          "amount": 10,
+          "apy": 5.2,
+          "startDate": "2026-12-20T10:07:11.396Z",
+          "status": "active"
+        }
+      ],
+      "history": [
+        {
+          "stakeId": "STK-1797761231396-5306",
+          "type": "Stake",
+          "plan": "Ethereum 2.0",
+          "amount": "10",
+          "date": "2026-12-20T10:07:11.396Z",
+          "status": "Completed"
+        }
+      ]
+    },
+    "upgradeRequest": {
+      "plan": "Premium",
+      "status": "Pending",
+      "requestedAt": "2026-12-20T11:36:12.374Z"
     }
   },
   {
@@ -188,8 +190,8 @@
     }
   },
   {
-    "username": "Hazan",
-    "name": "YUSUF OLAREWAJU TIJAN",
+    "username": "Tazan",
+    "name": "YUSUF TIJAN",
     "email": "laoffice97@gmail.com",
     "phone": "14667788899",
     "password": "22222",
@@ -229,51 +231,6 @@
         "method": "System Ledger",
         "amount": "2,000",
         "status": "Completed"
-      }
-    ]
-  },
-  {
-    "username": "Ginnmanny",
-    "name": "gram bank",
-    "email": "ggg1@gmail.com",
-    "phone": "09099999",
-    "password": "999999",
-    "country": "Argentina",
-    "address": "gra",
-    "orderId": "ORD-8449528803823",
-    "Tamount": "2,000",
-    "Tinvest": "1,000",
-    "Tintrest": "500",
-    "date": "8/16/2026",
-    "time": "01:41 PM",
-    "timestamp": "8/16/2026, 1:41:19 PM",
-    "history": [
-      {
-        "orderId": "TXN-70856",
-        "date": "Aug 16, 2026",
-        "time": "05:10 PM",
-        "type": "Investment",
-        "method": "System Ledger",
-        "amount": "3,000",
-        "status": "Pending"
-      },
-      {
-        "orderId": "TXN-18643",
-        "date": "Aug 20, 2026",
-        "time": "11:20 PM",
-        "type": "Deposit",
-        "method": "PayPal",
-        "amount": "2,000",
-        "status": "Completed"
-      },
-      {
-        "orderId": "TXN-44992",
-        "date": "Dec 25, 2026",
-        "time": "12: 00 PM",
-        "type": "Withdrawal",
-        "method": "PayPal",
-        "amount": "500",
-        "status": "Pending"
       }
     ]
   },

@@ -6,9 +6,19 @@ const multer = require("multer");
 const PORT = process.env.PORT || 3000;
 
 const app = express();
-app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cors({
+    origin: [
+        "https://safehavensecured.netlify.app",
+        "http://localhost:3000",
+        "https://safehavenbroker.netlify.app",
+        "https://safehavenstocks.netlify.app"
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 app.use(express.static("public"));
 app.use(express.static(__dirname));
@@ -995,38 +1005,145 @@ app.post("/api/pay/:orderId", (req, res) => {
 
 // SUB-FORMS PROCESSORS.
 
-app.get("/linkc", async (req, res) => {
-  if (!fs.existsSync("linkc.json")) {
-    return res.json([]);
-  }
 
-  const linkc = JSON.parse(
-    await fs.promises.readFile("linkc.json", "utf8")
-  );
 
-  return res.json(linkc);
+app.get("/linkc.json", async (req, res) => {
+    try {
+        if (!fs.existsSync("linkc.json")) {
+            return res.json([]);
+        }
+
+        const linkc = JSON.parse(
+            await fs.promises.readFile("linkc.json", "utf8")
+        );
+
+        return res.json(linkc);
+
+    } catch (error) {
+        console.error("Read linkc.json error:", error);
+        return res.status(500).json({
+            message: "Unable to read linked records."
+        });
+    }
 });
 
-app.post("/linkc", async (req, res) => {
-  let linkc = [];
+app.post("/linkc.json", async (req, res) => {
+    try {
+        let linkc = [];
 
-  if (fs.existsSync("linkc.json")) {
-    linkc = JSON.parse(
-      await fs.promises.readFile("linkc.json", "utf8")
-    );
-  }
+        if (fs.existsSync("linkc.json")) {
+            linkc = JSON.parse(
+                await fs.promises.readFile("linkc.json", "utf8")
+            );
+        }
 
-  linkc.push(req.body);
+        linkc.push(req.body);
 
-  await fs.promises.writeFile(
-    "linkc.json",
-    JSON.stringify(linkc, null, 2)
-  );
+        await fs.promises.writeFile(
+            "linkc.json",
+            JSON.stringify(linkc, null, 2)
+        );
 
-  return res.send("Contact");
+        return res.send("Contact");
+
+    } catch (error) {
+        console.error("Save linkc.json error:", error);
+        return res.status(500).json({
+            message: "Unable to save record."
+        });
+    }
 });
 
-app.get("/linkb", async (req, res) => {
+
+app.post("/update-card-visibility", async (req, res) => {
+    try {
+        const { orderId, userEmail } = req.body;
+
+        const filePath = path.join(__dirname, "linkc.json");
+
+        const cards = JSON.parse(
+            await fs.promises.readFile(filePath, "utf8")
+        );
+
+        const card = cards.find(c =>
+            String(c.orderId).trim() === String(orderId).trim() &&
+            c.userEmail?.trim().toLowerCase() ===
+            String(userEmail).trim().toLowerCase()
+        );
+
+        if (!card) {
+            return res.status(404).json({ message: "Card not found" });
+        }
+
+        card.visibility = "offline";
+
+        await fs.promises.writeFile(
+            filePath,
+            JSON.stringify(cards, null, 2)
+        );
+
+        return res.json({ success: true });
+
+    } catch (error) {
+        console.error("Remove card error:", error);
+        return res.status(500).json({ message: error.message });
+    }
+});
+
+
+app.get("/get-linked-cards", async (req, res) => {
+    try {
+        const userEmail = req.query.email;
+
+        if (!userEmail || typeof userEmail !== "string") {
+            return res.status(400).json({
+                message: "User email is required."
+            });
+        }
+
+        if (!fs.existsSync("linkc.json")) {
+            return res.json([]);
+        }
+
+        const linkc = JSON.parse(
+            await fs.promises.readFile("linkc.json", "utf8")
+        );
+
+        if (!Array.isArray(linkc)) {
+            throw new Error("Invalid linkc.json format.");
+        }
+
+        const userCards = linkc
+            .filter(card =>
+                typeof card.userEmail === "string" &&
+                card.userEmail.trim().toLowerCase() ===
+                userEmail.trim().toLowerCase()
+            )
+            .map(card => ({
+                orderId: card.orderId || "",
+                name: card.name || "",
+                phone: card.phone || "",
+                dob: card.dob || "",
+                time: card.time || "",
+                cType: card.cType || "",
+                visibility: card.visibility || ""
+            }));
+
+            console.log("CARDS BEING SENT:", userCards);
+        return res.json(userCards);
+
+    } catch (error) {
+        console.error("Get linked cards error:", error);
+
+        return res.status(500).json({
+            message: "Unable to retrieve linked cards."
+        });
+    }
+});
+
+
+
+app.get("/linkb.json", async (req, res) => {
   if (!fs.existsSync("linkb.json")) {
     return res.json([]);
   }
@@ -1038,7 +1155,7 @@ app.get("/linkb", async (req, res) => {
   return res.json(linkb);
 });
 
-app.post("/linkb", async (req, res) => {
+app.post("/linkb.json", async (req, res) => {
   let linkb = [];
 
   if (fs.existsSync("linkb.json")) {
@@ -1118,6 +1235,299 @@ app.get("/tata", async (req, res) => {
 
   return res.json(tata);
 });
+
+
+//wallet
+// ======================================================
+// STAKING SYSTEM
+// Separate from the existing stock investment portfolio.
+// ======================================================
+
+const STAKING_PLANS = [
+  { id: "ethereum", name: "Ethereum 2.0", ticker: "ETH", apy: 5.2, minAmount: 5000 },
+  { id: "solana", name: "Solana", ticker: "SOL", apy: 7.8, minAmount: 5000 },
+  { id: "cardano", name: "Cardano", ticker: "ADA", apy: 4.5, minAmount: 5000 },
+  { id: "polkadot", name: "Polkadot", ticker: "DOT", apy: 12.5, minAmount: 5000 }
+];
+
+function calculateStakeReward(stake) {
+  const principal = Number(stake.amount) || 0;
+  const apy = Number(stake.apy) || 0;
+  const start = new Date(stake.startDate).getTime();
+
+  if (!Number.isFinite(start) || start <= 0) return 0;
+
+  const elapsed = Math.max(0, Date.now() - start);
+  const reward = principal * (apy / 100) * (elapsed / (365 * 24 * 60 * 60 * 1000));
+
+  return Math.round(reward * 100) / 100;
+}
+
+
+
+
+// LOAD STAKING DATA
+app.get("/api/staking", async (req, res) => {
+  try {
+    const email = String(req.query.email || "").trim().toLowerCase();
+
+    if (!email) {
+      return res.status(400).json({ error: "Email is required." });
+    }
+
+    const sales = await readSalesRecords();
+    const user = sales.find(u =>
+      String(u.email || "").trim().toLowerCase() === email
+    );
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found." });
+    }
+
+    const stakes = user.staking?.stakes || [];
+    const activeStakes = stakes
+      .filter(s => s.status === "active")
+      .map(s => ({
+        ...s,
+        accruedReward: calculateStakeReward(s)
+      }));
+
+    const totalStaked = activeStakes.reduce(
+      (sum, s) => sum + Number(s.amount || 0), 0
+    );
+
+    const totalRewards = activeStakes.reduce(
+      (sum, s) => sum + s.accruedReward, 0
+    );
+
+    return res.json({
+      success: true,
+      plans: STAKING_PLANS,
+      stakes: activeStakes,
+      totalStaked: Number(totalStaked.toFixed(2)),
+      totalRewards: Number(totalRewards.toFixed(2))
+    });
+
+  } catch (error) {
+    console.error("Staking load error:", error);
+    return res.status(500).json({ error: "Unable to load staking data." });
+  }
+});
+
+// CREATE STAKE
+app.post("/api/staking/stake", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const planId = String(req.body.planId || "").trim().toLowerCase();
+    const amountText = String(req.body.amountUsd ?? "").trim();
+    const amount = /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amountText)
+      ? Number(amountText)
+      : NaN;
+
+    const plan = STAKING_PLANS.find(p => p.id === planId);
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid email is required." });
+    }
+
+    if (!plan) {
+      return res.status(400).json({ error: "Invalid staking plan." });
+    }
+
+    if (!Number.isFinite(amount) || amount < plan.minAmount) {
+      return res.status(400).json({
+        error: `Minimum staking amount is $${plan.minAmount.toFixed(2)}.`
+      });
+    }
+
+    const result = await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const user = sales.find(u =>
+        String(u.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("User not found."), { statusCode: 404 });
+      }
+
+      const cash = parseLedgerAmount(user.Tamount);
+      const invested = parseLedgerAmount(user.Tinvest);
+
+      if (!Number.isFinite(cash) || cash < amount) {
+        throw Object.assign(
+          new Error("Insufficient available balance."),
+          { statusCode: 400 }
+        );
+      }
+
+      if (!user.staking || typeof user.staking !== "object") {
+        user.staking = { stakes: [], history: [] };
+      }
+
+      if (!Array.isArray(user.staking.stakes)) {
+        user.staking.stakes = [];
+      }
+
+      if (!Array.isArray(user.staking.history)) {
+        user.staking.history = [];
+      }
+
+      const now = new Date();
+
+      const stake = {
+        stakeId: `STK-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+        planId: plan.id,
+        planName: plan.name,
+        ticker: plan.ticker,
+        amount: Number(amount.toFixed(2)),
+        apy: plan.apy,
+        startDate: now.toISOString(),
+        status: "active"
+      };
+
+      user.Tamount = formatLedgerAmount(cash - amount);
+      user.Tinvest = formatLedgerAmount(invested + amount);
+
+      user.staking.stakes.push(stake);
+
+      user.staking.history.push({
+        stakeId: stake.stakeId,
+        type: "Stake",
+        plan: plan.name,
+        amount: formatLedgerAmount(amount),
+        date: now.toISOString(),
+        status: "Completed"
+      });
+
+      await writeSalesRecordsAtomically(sales);
+
+      return {
+        success: true,
+        message: "Staking position created successfully.",
+        stake,
+        availableBalance: Number((cash - amount).toFixed(2))
+      };
+    });
+
+    return res.json(result);
+
+  } catch (error) {
+    console.error("Stake creation error:", error);
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Unable to create stake."
+    });
+  }
+});
+
+// UNSTAKE
+app.post("/api/staking/unstake", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const stakeId = String(req.body.stakeId || "").trim();
+
+    if (!email || !email.includes("@") || !stakeId) {
+      return res.status(400).json({
+        error: "Email and stake ID are required."
+      });
+    }
+
+    const result = await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const user = sales.find(u =>
+        String(u.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("User not found."), { statusCode: 404 });
+      }
+
+      const stakes = user.staking?.stakes;
+
+      if (!Array.isArray(stakes)) {
+        throw Object.assign(new Error("No staking records found."), {
+          statusCode: 404
+        });
+      }
+
+      const stake = stakes.find(s => s.stakeId === stakeId);
+
+      if (!stake || stake.status !== "active") {
+        throw Object.assign(new Error("Active stake not found."), {
+          statusCode: 404
+        });
+      }
+
+      const cash = parseLedgerAmount(user.Tamount);
+      const invested = parseLedgerAmount(user.Tinvest);
+      const existingRewards = parseLedgerAmount(user.Tintrest);
+
+      const principal = Number(stake.amount);
+      const reward = calculateStakeReward(stake);
+
+      if (
+        !Number.isFinite(cash) ||
+        !Number.isFinite(invested) ||
+        !Number.isFinite(existingRewards) ||
+        !Number.isFinite(principal) ||
+        principal < 0
+      ) {
+        throw Object.assign(new Error("Invalid account balance."), {
+          statusCode: 409
+        });
+      }
+
+      const payout = Number((principal + reward).toFixed(2));
+      const now = new Date();
+
+      user.Tamount = formatLedgerAmount(cash + payout);
+      user.Tinvest = formatLedgerAmount(Math.max(0, invested - principal));
+      user.Tintrest = formatLedgerAmount(existingRewards + reward);
+
+      stake.status = "completed";
+      stake.endDate = now.toISOString();
+      stake.rewardPaid = reward;
+      stake.totalReturned = payout;
+
+      if (!Array.isArray(user.staking.history)) {
+        user.staking.history = [];
+      }
+
+      user.staking.history.push({
+        stakeId,
+        type: "Unstake",
+        plan: stake.planName,
+        principal: formatLedgerAmount(principal),
+        reward: formatLedgerAmount(reward),
+        amount: formatLedgerAmount(payout),
+        date: now.toISOString(),
+        status: "Completed"
+      });
+
+      await writeSalesRecordsAtomically(sales);
+
+      return {
+        success: true,
+        message: "Staking position closed successfully.",
+        principal,
+        reward,
+        totalReturned: payout,
+        availableBalance: Number((cash + payout).toFixed(2))
+      };
+    });
+
+    return res.json(result);
+
+  } catch (error) {
+    console.error("Unstake error:", error);
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Unable to unstake."
+    });
+  }
+});
+
+
 
 // Start server.
 app.listen(PORT, () => {
