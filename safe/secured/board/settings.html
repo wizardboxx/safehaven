@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="css/templatemo-crypto-style.css">
     <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
     <link rel="icon" type="image/png" href="ico.png">
+    <link rel="stylesheet" href="../../global-alert.css">
+    <link rel="stylesheet" href="settings.css">
     <!--
 
 TemplateMo 609 Crypto Vault
@@ -105,7 +107,7 @@ TemplateMo 609 Crypto Vault
                     </div>
                     <div class="theme-switch" id="themeSwitch"></div>
                 </div>
-                <button class="logout-btn" onclick="logoutUser()">
+                <button class="logout-btn" onclick="window.location.href='../index.html'">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
@@ -200,9 +202,12 @@ TemplateMo 609 Crypto Vault
                         </div>
                         <div class="security-info">
                             <div class="security-title">Password</div>
+                            <!--
                             <div class="security-status enabled">Last changed 30 days ago</div>
+                        -->
+
                         </div>
-                        <button class="security-btn">Change Password</button>
+                        <button class="security-btn"><a href="change-password.html">Change Password</a></button>
                     </div>
 
                     <div class="security-item">
@@ -214,23 +219,12 @@ TemplateMo 609 Crypto Vault
                         </div>
                         <div class="security-info">
                             <div class="security-title">Two-Factor Authentication</div>
-                            <div class="security-status enabled">Enabled via Authenticator App</div>
+                            <div class="security-status enabled"></div>
                         </div>
                         <button class="security-btn">Manage</button>
                     </div>
 
-                    <div class="security-item">
-                        <div class="security-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b87333" stroke-width="2">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            </svg>
-                        </div>
-                        <div class="security-info">
-                            <div class="security-title">Biometric Login</div>
-                            <div class="security-status disabled">Not configured</div>
-                        </div>
-                        <button class="security-btn primary">Enable</button>
-                    </div>
+                   
 
                     <div class="security-item">
                         <div class="security-icon">
@@ -241,7 +235,7 @@ TemplateMo 609 Crypto Vault
                         </div>
                         <div class="security-info">
                             <div class="security-title">Active Sessions</div>
-                            <div class="security-status enabled">3 devices currently logged in</div>
+                            <div class="security-status enabled">1 devices currently logged in</div>
                         </div>
                         <button class="security-btn">View All</button>
                     </div>
@@ -249,12 +243,12 @@ TemplateMo 609 Crypto Vault
 
                 <div class="card">
                     <div class="card-header">
-                        <h3 class="card-title">Danger Zone</h3>
+                        <h3 class="card-title">Manage Account</h3>
                         <p class="card-description">Irreversible actions for your account</p>
                     </div>
                     <div class="btn-group">
-                        <button class="btn danger">Delete Account</button>
-                        <button class="btn danger">Export All Data</button>
+                        <button class="btn danger"><a href="verification.html">Complete Account Verification</a></button>
+                        <button class="btn danger"><a href="upgrade.html">Upgrade Account</a></button>
                     </div>
                 </div>
             </div>
@@ -448,6 +442,7 @@ TemplateMo 609 Crypto Vault
         </main>
     </div>
 
+    <script src="../../global-alert.js"></script>
     <script src="js/templatemo-crypto-script.js"></script>
     <script src="auth-check.js"></script>
 <script>
@@ -460,5 +455,18 @@ TemplateMo 609 Crypto Vault
     }
   });
 </script>
+  <!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b17406572516141d07169e5/1k99d739i';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
 </body>
 </html>

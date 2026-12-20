@@ -201,6 +201,7 @@ function updateDashboardUI(userData) {
     }
 
     renderAccountCardUI();
+    updatePortfolioHealth();
 }
 
 // --- CHART ENGINE FUNCTIONS ---
@@ -281,3 +282,66 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderChartDataset(historicalChartDataset[activeTimeframe]);
     }
 });
+
+
+
+
+function updatePortfolioHealth() {
+    const available = Number(
+        document.getElementById("Tamount")?.textContent.replace(/[^0-9.-]/g, "")
+    ) || 0;
+
+    const invested = Number(
+        document.getElementById("Tinvest")?.textContent.replace(/[^0-9.-]/g, "")
+    ) || 0;
+
+    const savings = Number(
+        document.getElementById("Tintrest")?.textContent.replace(/[^0-9.-]/g, "")
+    ) || 0;
+
+    const total = available + invested + savings;
+
+    const investedPercent = total > 0
+        ? (invested / total) * 100
+        : 0;
+
+    const availablePercent = total > 0
+        ? (available / total) * 100
+        : 0;
+
+    const score = Math.round(investedPercent);
+
+    const gauge = document.getElementById("portfolioGaugeProgress");
+    const value = document.getElementById("portfolioHealthValue");
+    const label = document.getElementById("portfolioHealthLabel");
+    const status = document.getElementById("portfolioHealthStatus");
+
+    if (!gauge) return;
+
+    const circumference = 141.37;
+    const progress = (score / 100) * circumference;
+
+    gauge.setAttribute(
+        "stroke-dasharray",
+        `${progress} ${circumference}`
+    );
+
+    value.textContent = `${score}%`;
+
+    label.textContent = total > 0
+        ? "Invested"
+        : "No portfolio";
+
+    status.textContent = total > 0
+        ? "Live account allocation"
+        : "Waiting for account activity";
+
+    document.getElementById("portfolioTotalValue").textContent =
+        `$${total.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+
+    document.getElementById("portfolioInvestedPercent").textContent =
+        `${investedPercent.toFixed(1)}%`;
+
+    document.getElementById("portfolioAvailablePercent").textContent =
+        `${availablePercent.toFixed(1)}%`;
+}

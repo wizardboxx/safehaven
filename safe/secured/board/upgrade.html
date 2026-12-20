@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upgrade Account | SafeHaven</title>
+  <link rel="stylesheet" href="../../global-alert.css">
+  <link rel="stylesheet" href="account-pages.css">
+  <link rel="stylesheet" href="upgrade.css">
+  <script src="auth-check.js"></script>
+</head>
+<body>
+  <main class="account-shell">
+    <header class="page-header">
+      <a class="brand" href="index.html">SAFEHAVEN</a>
+      <a class="back-link" href="index.html">← Dashboard</a>
+    </header>
+    <section class="page-intro">
+      <p class="eyebrow">ACCOUNT SERVICES</p>
+      <h1>Upgrade your account</h1>
+      <p>Choose the account level you would like to request.</p>
+    </section>
+    <section class="current-plan panel">
+      <div><span class="muted">CURRENT ACCOUNT LEVEL</span><h2 id="currentPlan">Standard</h2></div>
+      <span class="status-pill" id="upgradeStatus">No pending request</span>
+    </section>
+    <section class="plan-grid">
+      <article class="plan-card panel">
+        <span class="plan-label">STARTER</span><h2>Standard</h2>
+        <p>Essential account access and portfolio tools.</p>
+        <ul><li>Account dashboard</li><li>Market access</li><li>Portfolio tracking</li></ul>
+        <button class="outline-button" disabled>Current basic plan</button>
+      </article>
+      <article class="plan-card featured panel">
+        <span class="plan-label">ENHANCED</span><h2>Premium</h2>
+        <p>Request an enhanced account level.</p>
+        <ul><li>Premium account review</li><li>Priority account support</li><li>Enhanced account features</li></ul>
+        <button class="primary-button" data-plan="Premium">Request Premium</button>
+      </article>
+      <article class="plan-card panel">
+        <span class="plan-label">ADVANCED</span><h2>Professional</h2>
+        <p>For clients requesting professional account access.</p>
+        <ul><li>Professional account review</li><li>Priority support</li><li>Advanced account features</li></ul>
+        <button class="primary-button" data-plan="Professional">Request Professional</button>
+      </article>
+    </section>
+    <p class="notice" id="upgradeMessage" role="status">Upgrade requests are subject to review. Submitting a request does not immediately change your account level.</p>
+  </main>
+  <script src="upgrade.js"></script>
+  <script src="../../global-alert.js"></script>
+</body>
+  <!--Start of Tawk.to Script-->
+<script type="text/javascript">
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b17406572516141d07169e5/1k99d739i';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
+</script>
+<!--End of Tawk.to Script-->
+</html>

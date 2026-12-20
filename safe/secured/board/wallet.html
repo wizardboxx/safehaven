@@ -15,13 +15,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/templatemo-crypto-style.css">
+    <link rel="stylesheet" href="../../global-alert.css">
+    <link rel="stylesheet" href="wallet.css">
     <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
     <link rel="icon" type="image/png" href="ico.png">
     <!--
 
-TemplateMo 609 Crypto Vault
-
-https://templatemo.com/tm-609-crypto-vault
 
 -->
 </head>
@@ -115,7 +114,7 @@ https://templatemo.com/tm-609-crypto-vault
                     </div>
                     <div class="theme-switch" id="themeSwitch"></div>
                 </div>
-                <button class="logout-btn" onclick="logoutUser()">
+                <button class="logout-btn" onclick="window.location.href='../index.html'">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
@@ -219,7 +218,8 @@ https://templatemo.com/tm-609-crypto-vault
                     <h2 class="card-title">Staking Opportunities</h2>
                 </div>
                 <div class="staking-grid">
-                    <div class="staking-card">
+                    <div id="stakingApp"></div>
+                  <!--
                         <div class="staking-header">
                             <div class="staking-icon" style="background: linear-gradient(135deg, #627eea, #4a5fc1);">Ξ</div>
                             <div>
@@ -292,6 +292,7 @@ https://templatemo.com/tm-609-crypto-vault
                         <button class="staking-btn">Manage Stake</button>
                     </div>
                 </div>
+            -->
             </div>
 
             <!-- Transaction History -->
@@ -300,6 +301,8 @@ https://templatemo.com/tm-609-crypto-vault
             
         </main>
     </div>
+
+    <script src="../../global-alert.js"></script>
 
     <script src="js/templatemo-crypto-script.js"></script>
     <!-- Put this layout right before your closing </body> tag on every page -->

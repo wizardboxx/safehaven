@@ -16,8 +16,9 @@
     <link href="https://googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/templatemo-crypto-style.css">
     <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
-    <link rel="stylesheet" href="withdraw.css">
+    <link rel="stylesheet" href="widthdraw.css">
     <link rel="icon" type="image/png" href="ico.png">
+    <link rel="stylesheet" href="../../global-alert.css">
 </head>
 <body>
 
@@ -35,11 +36,15 @@
 
     <div class="dashboard">
         <!-- Sidebar Navigation -->
-          <aside class="sidebar" id="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="logo">
-                <div class="logo-icon" id="sidebar-avatar">--</div>
-                <span class="logo-text" id="welcome-name">Dashboard</span>
+                <div class="logo-icon" id="sidebar-avatar"></div>
+                <span class="logo-text"></span>
             </div>
+
+      
+      
+  
 
             <nav class="nav-section">
                 <div class="nav-label">Main Menu</div>
@@ -110,7 +115,7 @@
                     </div>
                     <div class="theme-switch" id="themeSwitch"></div>
                 </div>
-                <button class="logout-btn" onclick="logoutUser()">
+                <button class="logout-btn" onclick="window.location.href='../index.html'">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
@@ -120,6 +125,7 @@
                 </button>
             </div>
         </aside>
+
 
         <!-- Main Workspace Viewport -->
         <main class="main-content">
@@ -171,13 +177,14 @@
                             </div>
                         </div>
 
-                        <!-- Security Authentication Code -->
+                        <!-- Security Authentication Code
                         <div class="form-group">
                             <label class="form-label" for="authCode">2FA Security Token (Google Authenticator)</label>
                             <div class="custom-input-wrapper">
                                 <input type="text" id="authCode" required placeholder="Enter your 6-digit code" maxlength="6" pattern="\d{6}">
                             </div>
                         </div>
+                        -->
 
                         <!-- Primary Execution Button Trigger -->
                         <button type="submit" class="submit-withdraw-btn">Confirm Secure Withdrawal</button>
@@ -223,8 +230,10 @@
 
             <!-- Historical Outbound Verification Activity Blocks -->
             
+            <script src="../../global-alert.js"></script>
 <script src="js/templatemo-crypto-script.js"></script>
 <script src="auth-check.js"></script>
+<script src="widthdraw.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", async () => {
     const userProfile = await checkSessionAndLoadProfile();

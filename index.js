@@ -11,7 +11,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors({
     origin: [
         "https://safehavensecured.netlify.app",
-        //"http://localhost:3000",
         "https://safehavenbroker.netlify.app",
         "https://safehavenstocks.netlify.app"
     ],

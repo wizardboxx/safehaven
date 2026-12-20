@@ -23,7 +23,6 @@ form.addEventListener("submit", async (e) => {
 
 async function authentication(email, password) {
     const res = await fetch(
-        //"http://localhost:3000/sales.json"
         "https://safehaven-qguy.onrender.com/sales.json"
     );
 

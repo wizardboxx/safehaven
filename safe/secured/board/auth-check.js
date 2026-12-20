@@ -12,6 +12,7 @@ async function checkSessionAndLoadProfile() {
 
     try {
         // Use the current website's server, not localhost.
+        //const res = await fetch("http://localhost:3000/sales.json", {
         const res = await fetch("https://safehaven-qguy.onrender.com/sales.json", {
             cache: "no-store"
         });
@@ -91,5 +92,5 @@ window.authReady = checkSessionAndLoadProfile();
 
 function logoutUser() {
     localStorage.removeItem("userEmail");
-    window.location.href = "https://safehavenstocks.netlify.app";
+    window.location.href = "index.html";
 }

@@ -1,6 +1,4 @@
-/* ==========================================================================
-   CryptoVault - Dedicated Withdrawal Sub-System Interface Styles
-   ========================================================================== */
+
 
 .withdraw-flow-grid {
     display: grid;
@@ -249,3 +247,52 @@
         opacity: 1;
     }
 }
+
+
+
+.staking-section {
+  margin-top: 30px;
+}
+
+.staking-summary,
+.staking-plans,
+.active-stakes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+
+.staking-summary > div,
+.staking-plan,
+.active-stake {
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px;
+  background: rgba(255,255,255,.04);
+}
+
+.staking-plan h2 {
+  color: #16c784;
+}
+
+.staking-plan input {
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.staking-plan button,
+.active-stake button {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #16c784;
+  color: #fff;
+  font-weight: 600;
+}
+

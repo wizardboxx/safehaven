@@ -13,7 +13,7 @@ let cryptoData = {};
 let activeMoverTab = "gainers";
 
 // Fetch through your Node.js backend to avoid CORS
-const API_URL = "https://safehaven-qguy.onrender.com/api/crypto-prices";
+const API_URL = "/api/crypto-prices";
 
 // FORMAT PRICE
 function formatPrice(price) {

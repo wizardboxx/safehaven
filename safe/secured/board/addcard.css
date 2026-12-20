@@ -241,3 +241,121 @@
         grid-template-columns: 1fr !important;
     }
 }
+
+
+.added-cards-section {
+    margin-top: 35px;
+    padding-bottom: 30px;
+}
+
+.added-cards-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.added-cards-header h2 {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.added-cards-header p {
+    opacity: 0.65;
+    font-size: 13px;
+}
+
+#linkedCardCount {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: rgba(100, 120, 255, 0.12);
+    font-size: 12px;
+}
+
+.linked-cards-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.linked-card-item {
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    background: var(--card-bg, rgba(128, 128, 128, 0.06));
+}
+
+.linked-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.linked-card-brand {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.linked-card-number {
+    font-size: 19px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.linked-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.linked-card-label {
+    font-size: 10px;
+    opacity: 0.6;
+    margin-bottom: 5px;
+}
+
+.linked-card-value {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.empty-cards {
+    padding: 35px 20px;
+    text-align: center;
+    border: 1px dashed rgba(128, 128, 128, 0.35);
+    border-radius: 15px;
+    grid-column: 1 / -1;
+}
+
+.empty-cards p {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.empty-cards span {
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+.remove-card-btn {
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.remove-card-btn:hover {
+    background: #b02a37;
+    transform: translateY(-1px);
+}
+
+.remove-card-btn:active {
+    transform: scale(0.96);
+}
