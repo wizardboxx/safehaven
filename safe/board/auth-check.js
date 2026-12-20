@@ -1,21 +1,68 @@
 
 // auth-check.js
 
+const LOGIN_URL = "https://safehavensecured.netlify.app/login.html";
+const INACTIVITY_LIMIT = 4 * 60 * 1000; // 4 minutes
+
+let inactivityTimer;
+
+// Redirect to login and clear the session.
+function logoutUser(message = "") {
+    localStorage.removeItem("userEmail");
+
+    if (message) {
+        alert(message);
+    }
+
+    window.location.replace(LOGIN_URL);
+}
+
+// Reset inactivity timer whenever the user interacts.
+function resetInactivityTimer() {
+    clearTimeout(inactivityTimer);
+
+    inactivityTimer = setTimeout(() => {
+        logoutUser("You have been logged out due to 4 minutes of inactivity. Please log in again.");
+    }, INACTIVITY_LIMIT);
+}
+
+// Monitor user activity.
+function startInactivityMonitor() {
+    const activityEvents = [
+        "mousemove",
+        "mousedown",
+        "click",
+        "keydown",
+        "scroll",
+        "touchstart",
+        "pointerdown"
+    ];
+
+    activityEvents.forEach(event => {
+        document.addEventListener(event, resetInactivityTimer, {
+            passive: true
+        });
+    });
+
+    resetInactivityTimer();
+}
+
+// Verify the current user session.
 async function checkSessionAndLoadProfile() {
     const savedEmail = localStorage.getItem("userEmail");
 
     if (!savedEmail || !savedEmail.includes("@")) {
-        alert("Session expired. Please log in again.");
-        window.location.href = "index.html";
+        window.location.replace(LOGIN_URL);
         return null;
     }
 
     try {
-        // Use the current website's server, not localhost.
-        //const res = await fetch("http://localhost:3000/sales.json", {
-        const res = await fetch("https://safehaven-qguy.onrender.com/sales.json", {
-            cache: "no-store"
-        });
+        const res = await fetch(
+            "https://safehaven-qguy.onrender.com/sales.json",
+            {
+                cache: "no-store"
+            }
+        );
 
         if (!res.ok) {
             throw new Error(`Could not load user data: ${res.status}`);
@@ -28,16 +75,17 @@ async function checkSessionAndLoadProfile() {
         );
 
         if (!userData) {
-            localStorage.removeItem("userEmail");
-            alert("Session expired. Please log in again.");
-            window.location.href = "index.html";
+            logoutUser("Your session is no longer valid. Please log in again.");
             return null;
         }
 
         console.log("Session verified:", userData.email);
 
-        // Make the authenticated profile available to other scripts.
+        // Make authenticated profile available to other scripts.
         window.currentUser = userData;
+
+        // Start the 4-minute inactivity monitor.
+        startInactivityMonitor();
 
         const setText = (id, value) => {
             const element = document.getElementById(id);
@@ -68,6 +116,7 @@ async function checkSessionAndLoadProfile() {
         // Generate profile initials.
         if (userData.name) {
             const parts = userData.name.trim().split(/\s+/);
+
             const initials = (
                 parts.length > 1
                     ? parts[0][0] + parts[parts.length - 1][0]
@@ -82,15 +131,27 @@ async function checkSessionAndLoadProfile() {
 
     } catch (error) {
         console.error("Session verification error:", error);
-        alert("Unable to verify your session. Please try again.");
+
+        logoutUser("Unable to verify your session. Please log in again.");
+
         return null;
     }
 }
 
-// Start authentication immediately and expose its result.
-window.authReady = checkSessionAndLoadProfile();
+// If another tab logs out, log out this tab too.
+window.addEventListener("storage", event => {
+    if (event.key === "userEmail" && !event.newValue) {
+        clearTimeout(inactivityTimer);
+        window.location.replace(LOGIN_URL);
+    }
+});
 
-function logoutUser() {
-    localStorage.removeItem("userEmail");
-    window.location.href = "index.html";
-}
+// Prevent returning to protected pages using browser history.
+window.addEventListener("pageshow", event => {
+    if (!localStorage.getItem("userEmail")) {
+        window.location.replace(LOGIN_URL);
+    }
+});
+
+// Start authentication immediately.
+window.authReady = checkSessionAndLoadProfile();

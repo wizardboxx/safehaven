@@ -1,0 +1,131 @@
+/* GLOBAL PREMIUM ALERT */
+
+.global-alert-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 999999;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.25s ease;
+    padding: 20px;
+}
+
+.global-alert-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.global-alert-box {
+    width: 100%;
+    max-width: 390px;
+    background: #151a25;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px;
+    padding: 30px 25px;
+
+    text-align: center;
+    color: #fff;
+
+    box-shadow: 0 25px 80px rgba(0,0,0,0.45);
+
+    transform: translateY(20px) scale(0.96);
+    transition: 0.3s ease;
+}
+
+.global-alert-overlay.active .global-alert-box {
+    transform: translateY(0) scale(1);
+}
+
+.global-alert-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.global-alert-icon.success {
+    background: rgba(34,197,94,0.12);
+    color: #22c55e;
+}
+
+.global-alert-icon.error {
+    background: rgba(239,68,68,0.12);
+    color: #ef4444;
+}
+
+.global-alert-icon.warning {
+    background: rgba(245,158,11,0.12);
+    color: #f59e0b;
+}
+
+.global-alert-icon.info {
+    background: rgba(59,130,246,0.12);
+    color: #3b82f6;
+}
+
+.global-alert-title {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.global-alert-message {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #a7afbf;
+    margin-bottom: 25px;
+}
+
+.global-alert-button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.global-alert-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.global-alert-close {
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: #8791a3;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.global-alert-box {
+    position: relative;
+}
+
+@media (max-width: 480px) {
+    .global-alert-box {
+        max-width: 100%;
+        padding: 27px 20px;
+    }
+}

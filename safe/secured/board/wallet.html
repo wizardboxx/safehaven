@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/templatemo-crypto-style.css">
-    <link rel="stylesheet" href="../../global-alert.css">
+    <link rel="stylesheet" href="global-alert.css">
     <link rel="stylesheet" href="wallet.css">
     <link rel="stylesheet" href="css/templatemo-crypto-pages.css">
     <link rel="icon" type="image/png" href="ico.png">
@@ -114,7 +114,7 @@
                     </div>
                     <div class="theme-switch" id="themeSwitch"></div>
                 </div>
-                <button class="logout-btn" onclick="window.location.href='../index.html'">
+                <button class="logout-btn" onclick="logoutUser()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
@@ -142,7 +142,7 @@
                         </svg>
                     </div>
                     <div class="balance-label">Total Balance</div>
-                    <div class="balance-value" id="deliveryGidi">$84,254.32</div>
+                    <div class="balance-value" id="deliveryGidi">$</div>
                     <div class="balance-change">+$2,847.50 (3.5%) this month</div>
                 </div>
                 <div class="balance-card">
@@ -154,7 +154,7 @@
                         </svg>
                     </div>
                     <div class="balance-label">Staked Assets</div>
-                    <div class="balance-value" id="deliveryState">$12,450.00</div>
+                    <div class="balance-value" id="deliveryState">$</div>
                     <div class="balance-change">Earning 8.2% APY</div>
                 </div>
                 <div class="balance-card">
@@ -165,7 +165,7 @@
                         </svg>
                     </div>
                     <div class="balance-label">Total Rewards</div>
-                    <div class="balance-value" id="deliveryProfit">$1,024.80</div>
+                    <div class="balance-value" id="deliveryProfit">$</div>
                     <div class="balance-change">+$45.20 this week</div>
                 </div>
             </div>
@@ -219,80 +219,7 @@
                 </div>
                 <div class="staking-grid">
                     <div id="stakingApp"></div>
-                  <!--
-                        <div class="staking-header">
-                            <div class="staking-icon" style="background: linear-gradient(135deg, #627eea, #4a5fc1);">Ξ</div>
-                            <div>
-                                <div class="staking-name">Ethereum 2.0</div>
-                                <div class="staking-apy">5.2% APY</div>
-                            </div>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Staked</span>
-                            <span class="staking-value">4.5 ETH</span>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Rewards</span>
-                            <span class="staking-value">0.234 ETH</span>
-                        </div>
-                        <button class="staking-btn">Manage Stake</button>
-                    </div>
-                    <div class="staking-card">
-                        <div class="staking-header">
-                            <div class="staking-icon" style="background: linear-gradient(135deg, #9945ff, #14f195);">◎</div>
-                            <div>
-                                <div class="staking-name">Solana</div>
-                                <div class="staking-apy">7.8% APY</div>
-                            </div>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Staked</span>
-                            <span class="staking-value">25 SOL</span>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Rewards</span>
-                            <span class="staking-value">1.95 SOL</span>
-                        </div>
-                        <button class="staking-btn">Manage Stake</button>
-                    </div>
-                    <div class="staking-card">
-                        <div class="staking-header">
-                            <div class="staking-icon" style="background: linear-gradient(135deg, #0033ad, #002276);">₳</div>
-                            <div>
-                                <div class="staking-name">Cardano</div>
-                                <div class="staking-apy">4.5% APY</div>
-                            </div>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Staked</span>
-                            <span class="staking-value">5,000 ADA</span>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Rewards</span>
-                            <span class="staking-value">225 ADA</span>
-                        </div>
-                        <button class="staking-btn">Manage Stake</button>
-                    </div>
-                    <div class="staking-card">
-                        <div class="staking-header">
-                            <div class="staking-icon" style="background: linear-gradient(135deg, #e6007a, #c40068);">●</div>
-                            <div>
-                                <div class="staking-name">Polkadot</div>
-                                <div class="staking-apy">12.5% APY</div>
-                            </div>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Staked</span>
-                            <span class="staking-value">150 DOT</span>
-                        </div>
-                        <div class="staking-details">
-                            <span class="staking-label">Rewards</span>
-                            <span class="staking-value">18.75 DOT</span>
-                        </div>
-                        <button class="staking-btn">Manage Stake</button>
-                    </div>
-                </div>
-            -->
+               
             </div>
 
             <!-- Transaction History -->
@@ -302,7 +229,7 @@
         </main>
     </div>
 
-    <script src="../../global-alert.js"></script>
+    <script src="global-alert.js"></script>
 
     <script src="js/templatemo-crypto-script.js"></script>
     <!-- Put this layout right before your closing </body> tag on every page -->
