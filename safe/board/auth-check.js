@@ -73,8 +73,8 @@ async function checkSessionAndLoadProfile() {
         const allUsers = await res.json();
 
         const userData = allUsers.find(user =>
-            String(user.email || "").toLowerCase() === savedEmail.toLowerCase()
-        );
+    String(user?.email || "").toLowerCase() === savedEmail.toLowerCase()
+);
 
         if (!userData) {
             logoutUser("Your session is no longer valid. Please log in again.");
