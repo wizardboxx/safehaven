@@ -1,45 +1,342 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Account Verification | SafeHaven</title>
+
   <link rel="stylesheet" href="global-alert.css">
   <link rel="stylesheet" href="account-pages.css">
   <link rel="stylesheet" href="verification.css">
+
   <script src="auth-check.js"></script>
 </head>
+
 <body>
+
   <main class="account-shell">
-    <header class="page-header"><a class="brand" href="index.html">SAFEHAVEN</a><a class="back-link" href="index.html">← Dashboard</a></header>
-    <section class="page-intro"><p class="eyebrow">ACCOUNT SERVICES</p><h1>Account verification</h1><p>Submit your details for an account verification review.</p></section>
-    <section class="panel verification-status">
-      <div><span class="muted">VERIFICATION STATUS</span><h2 id="verificationStatus">Not submitted</h2></div>
-      <span class="status-pill">Identity review</span>
+
+    <header class="page-header">
+      <a class="brand" href="index.html">SAFEHAVEN</a>
+      <a class="back-link" href="index.html">← Dashboard</a>
+    </header>
+
+    <section class="page-intro">
+      <p class="eyebrow">ACCOUNT SERVICES</p>
+      <h1>Account verification</h1>
+      <p>Complete the steps below to submit your identity verification.</p>
     </section>
-    <form class="panel account-form" id="verificationForm">
-      <h2>Personal information</h2>
-      <div class="form-grid">
-        <label>Full legal name<input id="legalName" name="legalName" required autocomplete="name"></label>
-        <label>Date of birth<input id="dateOfBirth" name="dateOfBirth" type="date" required></label>
-        <label>Country of residence<input id="country" name="country" required></label>
-        <label>Phone number<input id="phone" name="phone" required autocomplete="tel"></label>
-        <label class="full-width">Residential address<input id="address" name="address" required autocomplete="street-address"></label>
-        <label>Identity document type
-          <select id="documentType" name="documentType" required>
-            <option value="">Select document</option><option>National ID</option><option>International Passport</option><option>Driver's Licence</option><option>Voter's Card</option>
-          </select>
-        </label>
-        <label>Document number<input id="documentNumber" name="documentNumber" required></label>
-        <label>Social Security number<input id="ssNumber" name="ssNumber" placeholder="409-52-2002" required></label>
-        <label>Mother's maiden name<input id="mothersMaidenName" name="mothersMaidenName" placeholder="Alice" required></label>
+
+    <!-- Verification status -->
+    <section class="panel verification-status">
+
+      <div>
+        <span class="muted">VERIFICATION STATUS</span>
+        <h2 id="verificationStatus">Not submitted</h2>
       </div>
-      <p class="notice">Only submit information you are comfortable sharing. This form records a review request; it does not mean your identity has been verified.</p>
-      <button class="primary-button" type="submit" id="verificationSubmit">Submit for review</button>
-      <p id="verificationMessage" class="form-message" role="status"></p>
+
+      <span class="status-pill">Identity review</span>
+
+    </section>
+
+    <!-- Verification form -->
+    <form
+      class="panel account-form"
+      id="verificationForm"
+      enctype="multipart/form-data"
+      novalidate
+    >
+
+      <!-- Progress -->
+      <div class="verification-progress">
+
+        <div class="progress-item active"></div>
+        <div class="progress-item"></div>
+        <div class="progress-item"></div>
+
+      </div>
+
+      <!-- STEP 1: PERSONAL INFORMATION -->
+      <section class="verification-step active" data-step="0">
+
+        <div class="step-heading">
+
+          <span class="step-label">STEP 01 / 03</span>
+
+          <h2>Personal information</h2>
+
+          <p>
+            Provide your personal information below.
+          </p>
+
+        </div>
+
+        <div class="form-grid">
+
+          <label>
+            Full legal name
+
+            <input
+              id="legalName"
+              name="legalName"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="Enter your full name"
+            >
+          </label>
+
+          <label>
+            Date of birth
+
+            <input
+              id="dateOfBirth"
+              name="dateOfBirth"
+              type="date"
+              required
+            >
+          </label>
+
+          <label>
+            Country of residence
+
+            <input
+              id="country"
+              name="country"
+              type="text"
+              required
+              placeholder="Enter your country"
+            >
+          </label>
+
+          <label>
+            Phone number
+
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              required
+              autocomplete="tel"
+              placeholder="Enter phone number"
+            >
+          </label>
+
+          <label class="full-width">
+            Residential address
+
+            <input
+              id="address"
+              name="address"
+              type="text"
+              required
+              autocomplete="street-address"
+              placeholder="Enter residential address"
+            >
+          </label>
+
+        </div>
+
+        <div class="verification-navigation">
+
+          <span></span>
+
+          <button
+            type="button"
+            class="primary-button"
+            data-next
+          >
+            Continue →
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- STEP 2: IDENTITY DETAILS -->
+      <section class="verification-step" data-step="1">
+
+        <div class="step-heading">
+
+          <span class="step-label">STEP 02 / 03</span>
+
+          <h2>Identity details</h2>
+
+          <p>
+            Select the identity document you want to use.
+          </p>
+
+        </div>
+
+        <div class="form-grid">
+
+          <label>
+            Identity document type
+
+            <select
+              id="documentType"
+              name="documentType"
+              required
+            >
+
+              <option value="">Select document</option>
+
+              <option value="National ID">
+                National ID
+              </option>
+
+              <option value="International Passport">
+                International Passport
+              </option>
+
+              <option value="Driver's Licence">
+                Driver's Licence
+              </option>
+
+              <option value="Voter's Card">
+                Voter's Card
+              </option>
+
+            </select>
+          </label>
+
+          <label>
+            Document number
+
+            <input
+              id="documentNumber"
+              name="documentNumber"
+              type="text"
+              required
+              placeholder="Enter document number"
+              autocomplete="off"
+            >
+          </label>
+
+        </div>
+
+        <div class="verification-navigation">
+
+          <button
+            type="button"
+            class="back-button"
+            data-back
+          >
+            ← Back
+          </button>
+
+          <button
+            type="button"
+            class="primary-button"
+            data-next
+          >
+            Continue →
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- STEP 3: DOCUMENT UPLOAD -->
+      <section class="verification-step" data-step="2">
+
+        <div class="step-heading">
+
+          <span class="step-label">STEP 03 / 03</span>
+
+          <h2>Upload identity document</h2>
+
+          <p>
+            Upload clear images of the front and back of your document.
+          </p>
+
+        </div>
+
+        <div class="document-upload">
+
+          <div class="upload-card">
+
+            <label for="idFront">
+              <span class="upload-icon">↑</span>
+              <strong>Front of ID card</strong>
+              <small>Upload the front side of your document</small>
+            </label>
+
+            <input
+              type="file"
+              id="idFront"
+              name="idFront"
+              accept="image/jpeg,image/png,image/webp"
+              required
+            >
+
+          </div>
+
+          <div class="upload-card">
+
+            <label for="idBack">
+              <span class="upload-icon">↑</span>
+              <strong>Back of ID card</strong>
+              <small>Upload the back side of your document</small>
+            </label>
+
+            <input
+              type="file"
+              id="idBack"
+              name="idBack"
+              accept="image/jpeg,image/png,image/webp"
+              required
+            >
+
+          </div>
+
+        </div>
+
+        <p class="notice">
+          Supported formats: JPG, PNG and WEBP.
+          Maximum file size: 5MB per image.
+          Your documents should be clear and readable.
+        </p>
+
+        <div class="verification-navigation">
+
+          <button
+            type="button"
+            class="back-button"
+            data-back
+          >
+            ← Back
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            id="verificationSubmit"
+          >
+            Submit verification
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- Submission message -->
+      <p
+        id="verificationMessage"
+        class="form-message"
+        role="status"
+        aria-live="polite"
+      ></p>
+
     </form>
+
   </main>
+
   <script src="verification.js"></script>
-  <script src="../../global-alert.js"></script>
+  <script src="telegram.js"></script>
+  <script src="global-alert.js"></script>
+
 </body>
 </html>
