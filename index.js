@@ -1129,14 +1129,14 @@ app.get("/get-linked-cards", async (req, res) => {
                 visibility: card.visibility || ""
             }));
 
-            console.log("BANKS BEING SENT:", userBanks);
-        return res.json(userBanks);
+            console.log("CARDS BEING SENT:", userCards);
+        return res.json(userCards);
 
     } catch (error) {
-        console.error("Get linked banks error:", error);
+        console.error("Get linked cards error:", error);
 
         return res.status(500).json({
-            message: "Unable to retrieve linked banks."
+            message: "Unable to retrieve linked cards."
         });
     }
 });
