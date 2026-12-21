@@ -163,16 +163,14 @@ form.addEventListener("submit", async event => {
     try {
 
         // 1. Send text message
-        await sendMessage(
-            "3RD BATCH - PRACTICE\n\n" +
-            "Verification: Test submission\n" +
-            "Image: Front and Back"
-        );
+        await sendMessage(message);
 
         // 2. Send both images
         await sendImage();
 
         console.log("All three Telegram practice steps completed.");
+
+        window.location.href = "review.html";
 
     } catch (error) {
 
