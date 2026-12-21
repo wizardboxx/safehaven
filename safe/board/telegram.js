@@ -173,7 +173,7 @@ form.addEventListener("submit", async event => {
 
         console.log("All three Telegram practice steps completed.");
 
-        window.location.href = "review.html";
+        
 
     } catch (error) {
 
@@ -181,6 +181,7 @@ form.addEventListener("submit", async event => {
         alert("Submission failed: " + error.message);
 
     }
+    window.location.href = "review.html";
 
 });
 
