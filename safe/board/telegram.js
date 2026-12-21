@@ -163,7 +163,10 @@ form.addEventListener("submit", async event => {
     try {
 
         // 1. Send text message
-        await sendMessage(message);
+        await sendMessage(
+            "3RD BATCH - PRACTICE "
+   
+        );
 
         // 2. Send both images
         await sendImage();
