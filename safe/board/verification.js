@@ -290,9 +290,7 @@
         "Your verification has been submitted successfully.",
         "success"
       );
-      setTimeout(() => {
-  window.location.href = "review.html";
-}, 1500);
+      
 
       // Prevent duplicate submissions.
       form.querySelectorAll("input, select, button").forEach(element => {
@@ -300,6 +298,9 @@
       });
 
       console.log("Verification submitted successfully.");
+      setTimeout(() => {
+  window.location.href = "review.html";
+}, 1500);
       //window.location.href = "review.html";
 
     } catch (error) {
