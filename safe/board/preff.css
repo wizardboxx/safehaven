@@ -1,0 +1,9 @@
+/* Page-specific verification styles */
+.verification-status { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; }
+.account-form h2 { margin:0 0 20px; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; }
+.form-grid label { display:flex; flex-direction:column; gap:8px; color:var(--muted); font-size:13px; }
+.form-grid input,.form-grid select { width:100%; }
+.full-width { grid-column:1/-1; }
+.form-message { min-height:20px; color:var(--accent); }
+@media(max-width:650px){.form-grid{grid-template-columns:1fr}.full-width{grid-column:auto}.verification-status{align-items:flex-start;flex-direction:column}}

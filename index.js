@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const cors = require("cors");
+const crypto = require("crypto");
 const multer = require("multer");
 const PORT = process.env.PORT || 3000;
 
@@ -1665,6 +1666,378 @@ app.post("/api/account/change-password", async (req, res) => {
     return res.status(error.statusCode || 500).json({ error: error.message || "Unable to update password." });
   }
 });
+
+
+//--//
+
+// ======================================
+// VERIFICATION UPLOAD TO TELEGRAM
+// ======================================
+
+const verificationUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 2
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed."));
+    }
+  }
+});
+
+app.post(
+  "/api/account/verification-telegram",
+  verificationUpload.fields([
+    { name: "idFront", maxCount: 1 },
+    { name: "idBack", maxCount: 1 }
+  ]),
+  async (req, res) => {
+    try {
+      //const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+      //const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+
+      const BOT_TOKEN = "PASTE_YOUR_BOT_TOKEN";
+      const CHAT_ID = "PASTE_YOUR_CHAT_ID";
+
+      if (!BOT_TOKEN || !CHAT_ID) {
+        return res.status(500).json({
+          error: "Telegram bot settings are missing."
+        });
+      }
+
+      const name = req.body.legalName || "Not provided";
+      const phone = req.body.phone || "Not provided";
+
+      const images = [
+        ...(req.files?.idFront || []),
+        ...(req.files?.idBack || [])
+      ];
+
+      if (!images.length) {
+        return res.status(400).json({
+          error: "Please upload at least one image."
+        });
+      }
+
+      const telegramURL =
+        `https://api.telegram.org/bot${BOT_TOKEN}/`;
+
+      const caption =
+        `New Verification Submission\n\n` +
+        `Name: ${name}\n` +
+        `Phone: ${phone}`;
+
+      if (images.length === 1) {
+        const form = new FormData();
+
+        form.append("chat_id", CHAT_ID);
+        form.append("caption", caption);
+        form.append(
+          "photo",
+          new Blob([images[0].buffer], {
+            type: images[0].mimetype
+          }),
+          images[0].originalname
+        );
+
+        const response = await fetch(
+          telegramURL + "sendPhoto",
+          { method: "POST", body: form }
+        );
+
+        const result = await response.json();
+
+        if (!result.ok) {
+          throw new Error(result.description || "Telegram upload failed.");
+        }
+      } else {
+        const form = new FormData();
+
+        form.append("chat_id", CHAT_ID);
+
+        const media = images.map((file, index) => {
+          const attachment = `image${index}`;
+
+          form.append(
+            attachment,
+            new Blob([file.buffer], { type: file.mimetype }),
+            file.originalname
+          );
+
+          return {
+            type: "photo",
+            media: `attach://${attachment}`,
+            ...(index === 0 ? { caption } : {})
+          };
+        });
+
+        form.append("media", JSON.stringify(media));
+
+        const response = await fetch(
+          telegramURL + "sendMediaGroup",
+          { method: "POST", body: form }
+        );
+
+        const result = await response.json();
+
+        if (!result.ok) {
+          throw new Error(result.description || "Telegram upload failed.");
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: "Verification submitted successfully."
+      });
+
+    } catch (error) {
+      console.error("Telegram verification error:", error);
+
+      return res.status(500).json({
+        error: error.message || "Verification submission failed."
+      });
+    }
+  }
+);
+
+///--------------------/////
+// ======================================
+// FORGOT PASSWORD RECOVERY
+// ======================================
+
+const recoveryChallenges = new Map();
+const recoveryRateLimits = new Map();
+
+const RECOVERY_TOKEN_TTL = 10 * 60 * 1000;
+const RECOVERY_WINDOW = 15 * 60 * 1000;
+const RECOVERY_MAX_ATTEMPTS = 5;
+
+function normalizeRecoveryPhone(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+function maskRecoveryPhone(value) {
+  const digits = normalizeRecoveryPhone(value);
+
+  if (!digits) return "";
+
+  return "*".repeat(Math.max(4, digits.length - 3)) + digits.slice(-3);
+}
+
+function checkRecoveryRateLimit(req, email) {
+  const key = `${req.ip || "unknown"}:${email}`;
+  const now = Date.now();
+
+  let entry = recoveryRateLimits.get(key);
+
+  if (!entry || now - entry.startedAt > RECOVERY_WINDOW) {
+    entry = { startedAt: now, count: 0 };
+  }
+
+  entry.count++;
+
+  recoveryRateLimits.set(key, entry);
+
+  return entry.count <= RECOVERY_MAX_ATTEMPTS;
+}
+
+
+// STEP 1: CHECK EMAIL
+app.post("/api/forgot-password/check-email", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        error: "Enter a valid email address."
+      });
+    }
+
+    if (!checkRecoveryRateLimit(req, email)) {
+      return res.status(429).json({
+        error: "Too many attempts. Please try again later."
+      });
+    }
+
+    const sales = await readSalesRecords();
+
+    const user = sales.find(record =>
+      String(record.email || "").trim().toLowerCase() === email
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        error: "Account not found. Register to continue."
+      });
+    }
+
+    if (normalizeRecoveryPhone(user.phone).length < 4) {
+      return res.status(400).json({
+        error: "A valid phone number is not available for this account. Contact support."
+      });
+    }
+
+    const challengeToken = crypto.randomBytes(32).toString("hex");
+
+    recoveryChallenges.set(challengeToken, {
+      email,
+      expiresAt: Date.now() + RECOVERY_TOKEN_TTL,
+      attempts: 0
+    });
+
+    return res.json({
+      success: true,
+      challengeToken,
+      maskedPhone: maskRecoveryPhone(user.phone),
+      message: "Enter the full phone number linked to your account."
+    });
+
+  } catch (error) {
+    console.error("Forgot password email check failed:", error);
+
+    return res.status(500).json({
+      error: "Unable to check this account right now. Please try again."
+    });
+  }
+});
+
+
+// STEP 2: VERIFY PHONE NUMBER
+app.post("/api/forgot-password/verify-phone", async (req, res) => {
+  try {
+    const challengeToken = String(req.body.challengeToken || "");
+    const submittedPhone = normalizeRecoveryPhone(req.body.phone);
+
+    const challenge = recoveryChallenges.get(challengeToken);
+
+    if (!challenge || challenge.expiresAt < Date.now()) {
+      recoveryChallenges.delete(challengeToken);
+
+      return res.status(400).json({
+        error: "Verification expired. Start password recovery again."
+      });
+    }
+
+    if (!submittedPhone) {
+      return res.status(400).json({
+        error: "Enter your full phone number."
+      });
+    }
+
+    challenge.attempts++;
+
+    const sales = await readSalesRecords();
+
+    const user = sales.find(record =>
+      String(record.email || "").trim().toLowerCase() === challenge.email
+    );
+
+    const savedPhone = normalizeRecoveryPhone(user?.phone);
+
+    if (!user || !savedPhone || submittedPhone !== savedPhone) {
+      if (challenge.attempts >= RECOVERY_MAX_ATTEMPTS) {
+        recoveryChallenges.delete(challengeToken);
+      }
+
+      return res.status(400).json({
+        error: "Invalid verification. Try again later."
+      });
+    }
+
+    recoveryChallenges.delete(challengeToken);
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    recoveryChallenges.set(resetToken, {
+      email: challenge.email,
+      verified: true,
+      expiresAt: Date.now() + RECOVERY_TOKEN_TTL
+    });
+
+    return res.json({
+      success: true,
+      resetToken,
+      message: "Phone number verified. You can now create a new password."
+    });
+
+  } catch (error) {
+    console.error("Forgot password phone verification failed:", error);
+
+    return res.status(500).json({
+      error: "Unable to verify your phone number. Please try again."
+    });
+  }
+});
+
+
+// STEP 3: RESET PASSWORD
+app.post("/api/forgot-password/reset", async (req, res) => {
+  try {
+    const resetToken = String(req.body.resetToken || "");
+    const newPassword = String(req.body.newPassword || "");
+    const confirmPassword = String(req.body.confirmPassword || "");
+
+    const recovery = recoveryChallenges.get(resetToken);
+
+    if (!recovery || !recovery.verified || recovery.expiresAt < Date.now()) {
+      recoveryChallenges.delete(resetToken);
+
+      return res.status(400).json({
+        error: "Password reset session expired. Start again."
+      });
+    }
+
+    if (newPassword.length < 5) {
+      return res.status(400).json({
+        error: "Password must contain at least 5 characters."
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        error: "Passwords do not match."
+      });
+    }
+
+    await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const user = sales.find(record =>
+        String(record.email || "").trim().toLowerCase() === recovery.email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), {
+          statusCode: 404
+        });
+      }
+
+      // Change only the password. Preserve all other profile data.
+      user.password = newPassword;
+
+      await writeSalesRecordsAtomically(sales);
+    });
+
+    recoveryChallenges.delete(resetToken);
+
+    return res.json({
+      success: true,
+      message: "Your password has been changed successfully. You can now log in."
+    });
+
+  } catch (error) {
+    console.error("Forgot password reset failed:", error);
+
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Unable to change your password."
+    });
+  }
+});
+
 
 // Start server.
 app.listen(PORT, () => {

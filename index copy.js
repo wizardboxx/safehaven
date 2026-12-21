@@ -11,7 +11,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cors({
     origin: [
         "https://safehavensecured.netlify.app",
-        "http://localhost:3000",
         "https://safehavenbroker.netlify.app",
         "https://safehavenstocks.netlify.app"
     ],
@@ -1528,6 +1527,144 @@ app.post("/api/staking/unstake", async (req, res) => {
 });
 
 
+
+// -------//
+
+// ======================================================
+// ACCOUNT UPGRADE, VERIFICATION AND PASSWORD ROUTES
+// Uses the existing sales.json records and write lock.
+// ======================================================
+
+app.post("/api/account/upgrade", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const plan = String(req.body.plan || "").trim();
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid account email is required." });
+    }
+
+    if (!["Premium", "Professional"].includes(plan)) {
+      return res.status(400).json({ error: "Invalid account plan." });
+    }
+
+    await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+      const user = sales.find(u =>
+        String(u.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), { statusCode: 404 });
+      }
+
+      user.upgradeRequest = {
+        plan,
+        status: "Pending",
+        requestedAt: new Date().toISOString()
+      };
+
+      await writeSalesRecordsAtomically(sales);
+    });
+
+    return res.json({ success: true, message: "Upgrade request submitted. Your account remains on its current level until reviewed." });
+  } catch (error) {
+    console.error("Upgrade request error:", error);
+    return res.status(error.statusCode || 500).json({ error: error.message || "Unable to submit upgrade request." });
+  }
+});
+
+
+app.post("/api/account/verification", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const legalName = String(req.body.legalName || "").trim();
+    const dateOfBirth = String(req.body.dateOfBirth || "").trim();
+    const country = String(req.body.country || "").trim();
+    const phone = String(req.body.phone || "").trim();
+    const address = String(req.body.address || "").trim();
+    const documentType = String(req.body.documentType || "").trim();
+    const documentNumber = String(req.body.documentNumber || "").trim();
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid account email is required." });
+    }
+
+    if (!legalName || !dateOfBirth || !country || !phone || !address || !documentType || !documentNumber) {
+      return res.status(400).json({ error: "Please complete all verification fields." });
+    }
+
+    await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+      const user = sales.find(u =>
+        String(u.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), { statusCode: 404 });
+      }
+
+      user.verification = {
+        legalName,
+        dateOfBirth,
+        country,
+        phone,
+        address,
+        documentType,
+        documentNumber,
+        status: "Pending",
+        submittedAt: new Date().toISOString()
+      };
+
+      await writeSalesRecordsAtomically(sales);
+    });
+
+    return res.json({ success: true, message: "Verification details submitted. Your status is Pending review." });
+  } catch (error) {
+    console.error("Verification submission error:", error);
+    return res.status(error.statusCode || 500).json({ error: error.message || "Unable to submit verification details." });
+  }
+});
+
+
+app.post("/api/account/change-password", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const currentPassword = String(req.body.currentPassword || "");
+    const newPassword = String(req.body.newPassword || "");
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid account email is required." });
+    }
+
+    if (!currentPassword || newPassword.length < 5) {
+      return res.status(400).json({ error: "Enter your current password and a new password of at least 5 characters." });
+    }
+
+    await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+      const user = sales.find(u =>
+        String(u.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), { statusCode: 404 });
+      }
+
+      if (String(user.password ?? "") !== currentPassword) {
+        throw Object.assign(new Error("Your current password is incorrect."), { statusCode: 400 });
+      }
+
+      user.password = newPassword;
+      await writeSalesRecordsAtomically(sales);
+    });
+
+    return res.json({ success: true, message: "Your password has been updated." });
+  } catch (error) {
+    console.error("Password change error:", error);
+    return res.status(error.statusCode || 500).json({ error: error.message || "Unable to update password." });
+  }
+});
 
 // Start server.
 app.listen(PORT, () => {

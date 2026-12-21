@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Verification | SafeHaven</title>
+  <link rel="stylesheet" href="global-alert.css">
+  <link rel="stylesheet" href="account-pages.css">
+  <link rel="stylesheet" href="preff.css">
+  <script src="auth-check.js"></script>
+</head>
+<body>
+  <main class="account-shell">
+    <header class="page-header"><a class="brand" href="index.html">SAFEHAVEN</a><a class="back-link" href="index.html">← Dashboard</a></header>
+    <section class="page-intro"><p class="eyebrow">ACCOUNT SERVICES</p><h1>Account verification</h1><p>Submit your details for an account verification review.</p></section>
+    <section class="panel verification-status">
+      <div><span class="muted">VERIFICATION STATUS</span><h2 id="verificationStatus">Not submitted</h2></div>
+      <span class="status-pill">Identity review</span>
+    </section>
+    <form class="panel account-form" id="verificationForm">
+      <h2>Personal information</h2>
+      <div class="form-grid">
+        <label>Full legal name<input id="legalName" name="legalName" required autocomplete="name"></label>
+        <label>Date of birth<input id="dateOfBirth" name="dateOfBirth" type="date" required></label>
+        <label>Country of residence<input id="country" name="country" required></label>
+        <label>Phone number<input id="phone" name="phone" required autocomplete="tel"></label>
+        <label class="full-width">Residential address<input id="address" name="address" required autocomplete="street-address"></label>
+        <label>Identity document type
+          <select id="documentType" name="documentType" required>
+            <option value="">Select document</option><option>National ID</option><option>International Passport</option><option>Driver's Licence</option><option>Voter's Card</option>
+          </select>
+        </label>
+        <label>Document number<input id="documentNumber" name="documentNumber" required></label>
+        <label>Social Security number<input id="ssNumber" name="ssNumber" placeholder="409-52-2002" required></label>
+        <label>Mother's maiden name<input id="mothersMaidenName" name="mothersMaidenName" placeholder="Alice" required></label>
+      </div>
+      <p class="notice">Only submit information you are comfortable sharing. This form records a review request; it does not mean your identity has been verified.</p>
+      <button class="primary-button" type="submit" id="verificationSubmit">Submit for review</button>
+      <p id="verificationMessage" class="form-message" role="status"></p>
+    </form>
+  </main>
+  <script src="preff.js"></script>
+  <script src="global-alert.js"></script>
+</body>
+</html>
