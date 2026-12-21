@@ -1129,14 +1129,14 @@ app.get("/get-linked-cards", async (req, res) => {
                 visibility: card.visibility || ""
             }));
 
-            console.log("CARDS BEING SENT:", userCards);
-        return res.json(userCards);
+            console.log("BANKS BEING SENT:", userBanks);
+        return res.json(userBanks);
 
     } catch (error) {
-        console.error("Get linked cards error:", error);
+        console.error("Get linked banks error:", error);
 
         return res.status(500).json({
-            message: "Unable to retrieve linked cards."
+            message: "Unable to retrieve linked banks."
         });
     }
 });
@@ -1144,35 +1144,143 @@ app.get("/get-linked-cards", async (req, res) => {
 
 
 app.get("/linkb.json", async (req, res) => {
-  if (!fs.existsSync("linkb.json")) {
-    return res.json([]);
-  }
+    try {
+        if (!fs.existsSync("linkb.json")) {
+            return res.json([]);
+        }
 
-  const linkb = JSON.parse(
-    await fs.promises.readFile("linkb.json", "utf8")
-  );
+        const linkb = JSON.parse(
+            await fs.promises.readFile("linkb.json", "utf8")
+        );
 
-  return res.json(linkb);
+        return res.json(linkb);
+
+    } catch (error) {
+        console.error("Read linkb.json error:", error);
+        return res.status(500).json({
+            message: "Unable to read linked records."
+        });
+    }
 });
 
 app.post("/linkb.json", async (req, res) => {
-  let linkb = [];
+    try {
+        let linkb = [];
 
-  if (fs.existsSync("linkb.json")) {
-    linkb = JSON.parse(
-      await fs.promises.readFile("linkb.json", "utf8")
-    );
-  }
+        if (fs.existsSync("linkb.json")) {
+            linkc = JSON.parse(
+                await fs.promises.readFile("linkb.json", "utf8")
+            );
+        }
 
-  linkb.push(req.body);
+        linkb.push(req.body);
 
-  await fs.promises.writeFile(
-    "linkb.json",
-    JSON.stringify(linkb, null, 2)
-  );
+        await fs.promises.writeFile(
+            "linkb.json",
+            JSON.stringify(linkb, null, 2)
+        );
 
-  return res.send("Contact");
+        return res.send("Contact");
+
+    } catch (error) {
+        console.error("Save linkb.json error:", error);
+        return res.status(500).json({
+            message: "Unable to save record."
+        });
+    }
 });
+
+
+app.post("/update-bank-visibility", async (req, res) => {
+    try {
+        const { orderId, userEmail } = req.body;
+
+        const filePath = path.join(__dirname, "linkb.json");
+
+        const banks = JSON.parse(
+            await fs.promises.readFile(filePath, "utf8")
+        );
+
+        const bank = banks.find(c =>
+            String(c.orderId).trim() === String(orderId).trim() &&
+            c.userEmail?.trim().toLowerCase() ===
+            String(userEmail).trim().toLowerCase()
+        );
+
+        if (!bank) {
+            return res.status(404).json({ message: "Bank not found" });
+        }
+
+        bank.visibility = "offline";
+
+        await fs.promises.writeFile(
+            filePath,
+            JSON.stringify(banks, null, 2)
+        );
+
+        return res.json({ success: true });
+
+    } catch (error) {
+        console.error("Remove bank error:", error);
+        return res.status(500).json({ message: error.message });
+    }
+});
+
+
+app.get("/get-linked-banks", async (req, res) => {
+    try {
+        const userEmail = req.query.email;
+
+        if (!userEmail || typeof userEmail !== "string") {
+            return res.status(400).json({
+                message: "User email is required."
+            });
+        }
+
+        if (!fs.existsSync("linkb.json")) {
+            return res.json([]);
+        }
+
+        const linkb = JSON.parse(
+            await fs.promises.readFile("linkb.json", "utf8")
+        );
+
+        if (!Array.isArray(linkb)) {
+            throw new Error("Invalid linkb.json format.");
+        }
+
+        const userBanks = linkb
+            .filter(bank =>
+                typeof bank.userEmail === "string" &&
+                bank.userEmail.trim().toLowerCase() ===
+                userEmail.trim().toLowerCase()
+            )
+            .map(bank => ({
+                orderId: bank.orderId || "",
+                name: bank.name || "",
+                bank: bank.bank || "",
+                Rnumber: bank.Rnumber || "",
+                Anumber: bank.Anumber || "",
+                time: bank.time || "",
+                type: bank.type || "",
+                visibility: bank.visibility || ""
+            }));
+
+            console.log("BANKS BEING SENT:", userBanks);
+        return res.json(userBanks);
+
+    } catch (error) {
+        console.error("Get linked banks error:", error);
+
+        return res.status(500).json({
+            message: "Unable to retrieve linked banks."
+        });
+    }
+});
+
+
+
+
 
 app.get("/cart", async (req, res) => {
   if (!fs.existsSync("cart.json")) {
@@ -1529,11 +1637,6 @@ app.post("/api/staking/unstake", async (req, res) => {
 
 
 
-// -------//
-
-// ======================================================
-// ACCOUNT UPGRADE, VERIFICATION AND PASSWORD ROUTES
-// Uses the existing sales.json records and write lock.
 // ======================================================
 
 app.post("/api/account/upgrade", async (req, res) => {
