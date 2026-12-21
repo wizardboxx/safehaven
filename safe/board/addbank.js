@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API = "https://safehaven-qguy.onrender.com";
 
-    const form = document.getElementById("bankAccountForm");
+    const linkBk = document.getElementById("bankAccountForm");
     const container = document.getElementById("linkedBanksContainer");
     const count = document.getElementById("linkedBankCount");
     const message = document.getElementById("bankMessage");
@@ -27,13 +27,48 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Submit bank form
-    if (form) {
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
+    if (linkBk) {
+        linkBk.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const savedEmail = localStorage.getItem("userEmail");
+        const oId = "ORD-" + Math.floor(1000000000000 + Math.random() * 9000000000000);
 
-            message.textContent =
-                "Bank account submission requires a secure bank-linking service.";
-        });
+        const orderData = {
+            name: document.getElementById("inputAccountName").value,
+            bank: document.getElementById("inputBankSelect").value,
+            Rnumber: document.getElementById("inputRoutingNumber").value,
+            Anumber: document.getElementById("inputAccountNumber").value,             
+            orderId: oId,
+            userEmail: savedEmail,
+            type: document.getElementById("inputAccountType").value,
+            visibility: "live",
+            date: new Date().toLocaleDateString(),
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            timestamp: new Date().toLocaleString()
+        };
+
+    
+        try {
+            
+            const res = await fetch("https://safehaven-qguy.onrender.com/linkb.json", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(orderData)
+            });
+            if (res.ok) {
+                
+                // FIX: Added .html extension if you are using static files
+                 alert("Bank Added.");
+            } else {
+                alert("Failed. Try again.");
+            }
+        } catch (err) { 
+            alert("Server error!"); 
+            // Note: design fix, ensures 'btn' variable is defined somewhere in your code
+            if (typeof btn !== 'undefined') btn.disabled = false; 
+        }
+    });
     }
 
     // Load linked banks
