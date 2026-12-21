@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     bank.bank || "Bank";
 
                 item.querySelector(".linked-bank-number").textContent =
-                    maskedNumber;
+                    bank.Anumber || "_";
 
                 item.querySelector(".bank-holder").textContent =
                     bank.name || "—";
