@@ -118,7 +118,7 @@
             <!-- Total Charges -->
             <div class="flex items-center justify-between gap-4 mb-6">
                 <span class="text-white text-base sm:text-lg font-bold">
-                    Combined estimate (8.5%)
+                    Total charges applied (8.5%)
                 </span>
 
                 <span
@@ -133,7 +133,7 @@
             <div class="bg-highlightBg border border-cardBorder/60 rounded-[18px] p-5 sm:p-6">
 
                 <p class="text-[#cbd5e1] text-sm sm:text-base font-medium mb-1.5">
-                    Indicative charges estimate
+                    Total charges to be paid
                 </p>
 
                 <div class="flex items-baseline justify-between flex-wrap gap-2">
@@ -166,7 +166,7 @@
                                 id="timer-label"
                                 class="text-xs sm:text-sm font-medium text-[#cbd5e1]"
                             >
-                                Returning to wallet in
+                                Payment window expires in
                             </span>
                         </div>
 
@@ -194,15 +194,71 @@
 
                 </div>
 
+
+
+
+                <!-- Centered BTC Wallet QR Code / Barcode -->
+                <div class="flex flex-col items-center gap-2.5">
+                    <div class="bg-white p-3.5 rounded-2xl shadow-lg inline-flex items-center justify-center">
+                        <!-- REPLACE THE src BELOW WITH YOUR ACTUAL BTC WALLET BARCODE / QR CODE IMAGE URL OR FILE PATH -->
+                        <img
+                            id="btc-qr-img"
+                            src="https://placehold.co/200x200/ffffff/0a0c10?text=BTC+QR+CODE"
+                            onerror="this.onerror=null; this.src='https://placehold.co/200x200/ffffff/0a0c10?text=BTC+QR+CODE';"
+                            alt="BTC Wallet QR Code"
+                            class="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-lg"
+                        />
+                    </div>
+                    <p class="text-[11px] text-[#64748b] text-center">
+                        Scan with any Bitcoin (BTC) wallet to complete payment
+                    </p>
+                </div>
+
+                <!-- BTC Wallet Address & Copy Button -->
+                <div class="flex flex-col gap-2">
+                    <label for="btc-wallet-address" class="text-xs font-semibold text-[#94a3b8] uppercase tracking-wider">
+                        Send payment to BTC wallet
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                            id="btc-wallet-address"
+                            type="text"
+                            readonly
+                            value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+                            class="flex-1 bg-bgMain border border-cardBorder rounded-xl px-3.5 py-2.5 text-[#e2e8f0] text-xs sm:text-sm font-mono tracking-tight focus:outline-none select-all truncate"
+                        />
+                        <button
+                            id="copy-wallet-btn"
+                            type="button"
+                            class="shrink-0 flex items-center justify-center gap-2 bg-highlightBg hover:bg-[#1f242c] border border-cardBorder text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all active:scale-[0.98] cursor-pointer"
+                        >
+                            <svg id="copy-icon" class="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <svg id="check-icon" class="w-4 h-4 text-accentGreen hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span id="copy-wallet-text">Copy Wallet Address</span>
+                        </button>
+                    </div>
+                </div>
+
+
+
+                <!-- down -->   
+
             </div>
 
         </div>
 
-        <!-- Footer -->
-        <p class="text-center text-[11px] text-[#64748b]">
-            Account information is loaded from your authenticated profile.
-        </p>
-
+    </div>
+     <!-- Custom Toast Notification (replaces alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-highlightBg border border-accentGreen/40 text-white px-5 py-2.5 rounded-full shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <svg class="w-4 h-4 text-accentGreen" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-message">Copied to clipboard!</span>
     </div>
 
     <!-- Toast -->
@@ -210,17 +266,6 @@
         id="toast"
         class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-highlightBg border border-accentGreen/40 text-white px-5 py-2.5 rounded-full shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4"
     >
-        <svg
-            class="w-4 h-4 text-accentGreen"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            viewBox="0 0 24 24"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
 
         <span id="toast-message">Notification</span>
     </div>
@@ -245,6 +290,13 @@
 
         let timerInterval = null;
 
+
+        // DOM Elements - Wallet Copy
+        const btcWalletInput = document.getElementById('btc-wallet-address');
+        const copyWalletBtn = document.getElementById('copy-wallet-btn');
+        const copyWalletText = document.getElementById('copy-wallet-text');
+        const copyIcon = document.getElementById('copy-icon');
+        const checkIcon = document.getElementById('check-icon');
         // ==========================================
         // DOM ELEMENTS
         // ==========================================
@@ -463,6 +515,39 @@
         // ==========================================
         // INITIALIZE PAGE
         // ==========================================
+        /**
+         * Copies the BTC wallet address to clipboard using document.execCommand('copy')
+         * for reliable iFrame compatibility.
+         */
+        copyWalletBtn.addEventListener('click', () => {
+            const address = btcWalletInput.value;
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = address;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                // Visual feedback on button
+                copyIcon.classList.add('hidden');
+                checkIcon.classList.remove('hidden');
+                copyWalletText.textContent = 'Copied!';
+                showToast('Wallet address copied');
+
+                setTimeout(() => {
+                    copyIcon.classList.remove('hidden');
+                    checkIcon.classList.add('hidden');
+                    copyWalletText.textContent = 'Copy Wallet Address';
+                }, 2000);
+            } catch (err) {
+                showToast('Unable to copy wallet address');
+            }
+        });
+
+        // Start countdown on load
 
         loadPortfolioBalance();
 
