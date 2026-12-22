@@ -3,13 +3,11 @@ function initAccountPage(accountKey, user) {
   if (!user || !user.email) return;
 
   // Match each account to its field in the logged-in profile.
-
   const balanceField = {
-  wallet: "Tintrest",
-  savings: "Tamount",
-  investment: "Tinvest"
-};
-  
+    wallet: "Tintrest",
+    savings: "Tamount",
+    investment: "Tinvest"
+  };
 
   const field = balanceField[accountKey];
 
@@ -18,19 +16,38 @@ function initAccountPage(accountKey, user) {
     return;
   }
 
-  if (user[field] === undefined || user[field] === null) {
+  if (user[field] === undefined || user[field] === null || user[field] === "") {
     console.error("Balance field not found in user profile:", field);
     return;
   }
 
   const userEmail = user.email.toLowerCase();
-
   const txKey = `safehaven_${userEmail}_${accountKey}_txs`;
 
-  // Read the balance from the authenticated user profile.
-  let balance = Number(user[field]);
+  // Read and validate the balance from the logged-in profile.
+  let balance = Number(
+    String(user[field]).replace(/,/g, "").replace(/[$₦]/g, "").trim()
+  );
 
-  let transactions = JSON.parse(localStorage.getItem(txKey) || "[]");
+  if (!Number.isFinite(balance)) {
+    console.error("Invalid balance value:", field, user[field]);
+    return;
+  }
+
+  // Load transaction history.
+  let transactions = [];
+
+  try {
+    transactions = JSON.parse(localStorage.getItem(txKey) || "[]");
+
+    if (!Array.isArray(transactions)) {
+      transactions = [];
+    }
+  } catch (error) {
+    console.error("Could not load transactions:", error);
+    transactions = [];
+  }
+
   let currentAction = "deposit";
 
   const balanceEl = document.getElementById("account-balance");
@@ -41,10 +58,12 @@ function initAccountPage(accountKey, user) {
   const methodInput = document.getElementById("method-input");
   const errorMsg = document.getElementById("error-msg");
   const submitBtn = document.getElementById("modal-submit-btn");
+  const actionForm = document.getElementById("action-form");
 
   if (
     !balanceEl || !txListEl || !modal || !modalTitle ||
-    !amountInput || !methodInput || !errorMsg || !submitBtn
+    !amountInput || !methodInput || !errorMsg ||
+    !submitBtn || !actionForm
   ) {
     console.error("Account page HTML is missing required elements.");
     return;
@@ -82,6 +101,8 @@ function initAccountPage(accountKey, user) {
   }
 
   window.openActionModal = function(type) {
+    if (type !== "deposit" && type !== "withdraw") return;
+
     currentAction = type;
     errorMsg.textContent = "";
     amountInput.value = "";
@@ -100,13 +121,13 @@ function initAccountPage(accountKey, user) {
     modal.classList.add("hidden");
   };
 
-  document.getElementById("action-form").addEventListener("submit", function(e) {
+  actionForm.addEventListener("submit", function(e) {
     e.preventDefault();
 
-    const amount = parseFloat(amountInput.value);
+    const amount = Number(amountInput.value);
     const method = methodInput.value;
 
-    if (isNaN(amount) || amount <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       errorMsg.textContent = "Please enter a valid amount greater than 0.";
       return;
     }
