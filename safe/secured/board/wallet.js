@@ -3,26 +3,7 @@ const API_BASE = "https://safehaven-qguy.onrender.com";
 
 let currentWalletUser = null;
 
-function updateWalletUI(userData) {
-  const gidiElem = document.getElementById("deliveryGidi");
-  const stateElem = document.getElementById("deliveryState");
-  const profitElem = document.getElementById("deliveryProfit");
 
-  const formatUSD = (value) => {
-    const amount = Number(value) || 0;
-
-    return amount.toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  };
-
-  if (gidiElem) gidiElem.innerText = formatUSD(userData.Tamount);
-  if (stateElem) stateElem.innerText = formatUSD(userData.Tinvest);
-  if (profitElem) profitElem.innerText = formatUSD(userData.Tintrest);
-}
 
 function formatStakeUSD(value) {
   return Number(value || 0).toLocaleString("en-US", {

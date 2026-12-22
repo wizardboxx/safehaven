@@ -90,8 +90,7 @@ if (cardType === "Unknown") {
         };
 
         try {
-            // FIX: Changed "../cart" to "/cart" to target the root API route
-            //const res = await fetch("http://localhost:3000/linkc.json", {
+           
             const res = await fetch("https://safehaven-qguy.onrender.com/linkc.json", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },

