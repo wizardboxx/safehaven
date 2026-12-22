@@ -2003,6 +2003,153 @@ app.post("/api/forgot-password/reset", async (req, res) => {
 });
 
 
+//---
+
+
+// ======================================================
+// WITHDRAWALS
+// Withdrawals are deducted from Tintrest only.
+// ======================================================
+
+app.post("/api/withdrawals", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const asset = String(req.body.asset || "").trim().toUpperCase();
+    const address = String(req.body.address || "").trim();
+
+    const amountText = String(req.body.amount ?? "").trim();
+
+    const amount = /^(?:0|[1-9]\d*)(?:\.\d{1,8})?$/.test(amountText)
+      ? Number(amountText)
+      : NaN;
+
+    const minimums = {
+      USD: 10,
+      USDT: 10,
+      BTC: 0.0001
+    };
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Valid account email is required." });
+    }
+
+    if (!minimums[asset]) {
+      return res.status(400).json({ error: "Unsupported withdrawal asset." });
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ error: "Enter a valid withdrawal amount." });
+    }
+
+    if (amount < minimums[asset]) {
+      return res.status(400).json({
+        error: `Minimum withdrawal is ${minimums[asset]} ${asset}.`
+      });
+    }
+
+    if (!address || address.length < 3) {
+      return res.status(400).json({ error: "Enter a valid destination address." });
+    }
+
+    let amountUsd = amount;
+
+    // Convert BTC withdrawal amount to USD on the server.
+    if (asset === "BTC") {
+      const response = await fetch(
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"
+      );
+
+      if (!response.ok) {
+        return res.status(503).json({
+          error: "Unable to retrieve the BTC exchange rate. Try again."
+        });
+      }
+
+      const data = await response.json();
+      const btcPrice = Number(data.bitcoin?.usd);
+
+      if (!Number.isFinite(btcPrice) || btcPrice <= 0) {
+        return res.status(503).json({
+          error: "BTC exchange rate is unavailable."
+        });
+      }
+
+      amountUsd = amount * btcPrice;
+    }
+
+    const result = await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const user = sales.find(record =>
+        String(record.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), {
+          statusCode: 404
+        });
+      }
+
+      const availableBalance = parseLedgerAmount(user.Tintrest ?? 0);
+
+      if (!Number.isFinite(availableBalance) || availableBalance < 0) {
+        throw Object.assign(new Error("Your withdrawal balance is invalid."), {
+          statusCode: 409
+        });
+      }
+
+      if (amountUsd > availableBalance) {
+        throw Object.assign(
+          new Error(
+            "Not enough balance in your withdrawal account. Please transfer funds from Tamount to Tintrest before withdrawing."
+          ),
+          { statusCode: 400 }
+        );
+      }
+
+      user.Tintrest = formatLedgerAmount(
+        availableBalance - amountUsd
+      );
+
+      if (!Array.isArray(user.history)) {
+        user.history = [];
+      }
+
+      const now = new Date();
+      const orderId = `WTH-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+
+      user.history.push({
+        orderId,
+        date: now.toLocaleDateString("en-US"),
+        time: now.toLocaleTimeString("en-US"),
+        type: "Withdrawal",
+        method: asset,
+        amount: `${amount} ${asset}`,
+        status: "Pending",
+        address
+      });
+
+      await writeSalesRecordsAtomically(sales);
+
+      return {
+        success: true,
+        orderId,
+        message: "Withdrawal request submitted.",
+        remainingBalance: user.Tintrest
+      };
+    });
+
+    return res.json(result);
+
+  } catch (error) {
+    console.error("Withdrawal error:", error);
+
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Unable to process withdrawal."
+    });
+  }
+});
+
 // Start server.
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

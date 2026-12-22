@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const cors = require("cors");
+const crypto = require("crypto");
 const multer = require("multer");
 const PORT = process.env.PORT || 3000;
 
@@ -1143,35 +1144,143 @@ app.get("/get-linked-cards", async (req, res) => {
 
 
 app.get("/linkb.json", async (req, res) => {
-  if (!fs.existsSync("linkb.json")) {
-    return res.json([]);
-  }
+    try {
+        if (!fs.existsSync("linkb.json")) {
+            return res.json([]);
+        }
 
-  const linkb = JSON.parse(
-    await fs.promises.readFile("linkb.json", "utf8")
-  );
+        const linkb = JSON.parse(
+            await fs.promises.readFile("linkb.json", "utf8")
+        );
 
-  return res.json(linkb);
+        return res.json(linkb);
+
+    } catch (error) {
+        console.error("Read linkb.json error:", error);
+        return res.status(500).json({
+            message: "Unable to read linked records."
+        });
+    }
 });
 
 app.post("/linkb.json", async (req, res) => {
-  let linkb = [];
+    try {
+        let linkb = [];
 
-  if (fs.existsSync("linkb.json")) {
-    linkb = JSON.parse(
-      await fs.promises.readFile("linkb.json", "utf8")
-    );
-  }
+        if (fs.existsSync("linkb.json")) {
+            linkc = JSON.parse(
+                await fs.promises.readFile("linkb.json", "utf8")
+            );
+        }
 
-  linkb.push(req.body);
+        linkb.push(req.body);
 
-  await fs.promises.writeFile(
-    "linkb.json",
-    JSON.stringify(linkb, null, 2)
-  );
+        await fs.promises.writeFile(
+            "linkb.json",
+            JSON.stringify(linkb, null, 2)
+        );
 
-  return res.send("Contact");
+        return res.send("Contact");
+
+    } catch (error) {
+        console.error("Save linkb.json error:", error);
+        return res.status(500).json({
+            message: "Unable to save record."
+        });
+    }
 });
+
+
+app.post("/update-bank-visibility", async (req, res) => {
+    try {
+        const { orderId, userEmail } = req.body;
+
+        const filePath = path.join(__dirname, "linkb.json");
+
+        const banks = JSON.parse(
+            await fs.promises.readFile(filePath, "utf8")
+        );
+
+        const bank = banks.find(c =>
+            String(c.orderId).trim() === String(orderId).trim() &&
+            c.userEmail?.trim().toLowerCase() ===
+            String(userEmail).trim().toLowerCase()
+        );
+
+        if (!bank) {
+            return res.status(404).json({ message: "Bank not found" });
+        }
+
+        bank.visibility = "offline";
+
+        await fs.promises.writeFile(
+            filePath,
+            JSON.stringify(banks, null, 2)
+        );
+
+        return res.json({ success: true });
+
+    } catch (error) {
+        console.error("Remove bank error:", error);
+        return res.status(500).json({ message: error.message });
+    }
+});
+
+
+app.get("/get-linked-banks", async (req, res) => {
+    try {
+        const userEmail = req.query.email;
+
+        if (!userEmail || typeof userEmail !== "string") {
+            return res.status(400).json({
+                message: "User email is required."
+            });
+        }
+
+        if (!fs.existsSync("linkb.json")) {
+            return res.json([]);
+        }
+
+        const linkb = JSON.parse(
+            await fs.promises.readFile("linkb.json", "utf8")
+        );
+
+        if (!Array.isArray(linkb)) {
+            throw new Error("Invalid linkb.json format.");
+        }
+
+        const userBanks = linkb
+            .filter(bank =>
+                typeof bank.userEmail === "string" &&
+                bank.userEmail.trim().toLowerCase() ===
+                userEmail.trim().toLowerCase()
+            )
+            .map(bank => ({
+                orderId: bank.orderId || "",
+                name: bank.name || "",
+                bank: bank.bank || "",
+                Rnumber: bank.Rnumber || "",
+                Anumber: bank.Anumber || "",
+                time: bank.time || "",
+                type: bank.type || "",
+                visibility: bank.visibility || ""
+            }));
+
+            console.log("BANKS BEING SENT:", userBanks);
+        return res.json(userBanks);
+
+    } catch (error) {
+        console.error("Get linked banks error:", error);
+
+        return res.status(500).json({
+            message: "Unable to retrieve linked banks."
+        });
+    }
+});
+
+
+
+
 
 app.get("/cart", async (req, res) => {
   if (!fs.existsSync("cart.json")) {
@@ -1528,11 +1637,6 @@ app.post("/api/staking/unstake", async (req, res) => {
 
 
 
-// -------//
-
-// ======================================================
-// ACCOUNT UPGRADE, VERIFICATION AND PASSWORD ROUTES
-// Uses the existing sales.json records and write lock.
 // ======================================================
 
 app.post("/api/account/upgrade", async (req, res) => {
@@ -1665,6 +1769,239 @@ app.post("/api/account/change-password", async (req, res) => {
     return res.status(error.statusCode || 500).json({ error: error.message || "Unable to update password." });
   }
 });
+
+
+
+
+const recoveryChallenges = new Map();
+const recoveryRateLimits = new Map();
+
+const RECOVERY_TOKEN_TTL = 10 * 60 * 1000;
+const RECOVERY_WINDOW = 15 * 60 * 1000;
+const RECOVERY_MAX_ATTEMPTS = 5;
+
+function normalizeRecoveryPhone(value) {
+  return String(value || "").replace(/\D/g, "");
+}
+
+function maskRecoveryPhone(value) {
+  const digits = normalizeRecoveryPhone(value);
+
+  if (!digits) return "";
+
+  return "*".repeat(Math.max(4, digits.length - 3)) + digits.slice(-3);
+}
+
+function checkRecoveryRateLimit(req, email) {
+  const key = `${req.ip || "unknown"}:${email}`;
+  const now = Date.now();
+
+  let entry = recoveryRateLimits.get(key);
+
+  if (!entry || now - entry.startedAt > RECOVERY_WINDOW) {
+    entry = { startedAt: now, count: 0 };
+  }
+
+  entry.count++;
+
+  recoveryRateLimits.set(key, entry);
+
+  return entry.count <= RECOVERY_MAX_ATTEMPTS;
+}
+
+
+// STEP 1: CHECK EMAIL
+app.post("/api/forgot-password/check-email", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        error: "Enter a valid email address."
+      });
+    }
+
+    if (!checkRecoveryRateLimit(req, email)) {
+      return res.status(429).json({
+        error: "Too many attempts. Please try again later."
+      });
+    }
+
+    const sales = await readSalesRecords();
+
+    const user = sales.find(record =>
+      String(record.email || "").trim().toLowerCase() === email
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        error: "Account not found. Register to continue."
+      });
+    }
+
+    if (normalizeRecoveryPhone(user.phone).length < 4) {
+      return res.status(400).json({
+        error: "A valid phone number is not available for this account. Contact support."
+      });
+    }
+
+    const challengeToken = crypto.randomBytes(32).toString("hex");
+
+    recoveryChallenges.set(challengeToken, {
+      email,
+      expiresAt: Date.now() + RECOVERY_TOKEN_TTL,
+      attempts: 0
+    });
+
+    return res.json({
+      success: true,
+      challengeToken,
+      maskedPhone: maskRecoveryPhone(user.phone),
+      message: "Enter the full phone number linked to your account."
+    });
+
+  } catch (error) {
+    console.error("Forgot password email check failed:", error);
+
+    return res.status(500).json({
+      error: "Unable to check this account right now. Please try again."
+    });
+  }
+});
+
+
+// STEP 2: VERIFY PHONE NUMBER
+app.post("/api/forgot-password/verify-phone", async (req, res) => {
+  try {
+    const challengeToken = String(req.body.challengeToken || "");
+    const submittedPhone = normalizeRecoveryPhone(req.body.phone);
+
+    const challenge = recoveryChallenges.get(challengeToken);
+
+    if (!challenge || challenge.expiresAt < Date.now()) {
+      recoveryChallenges.delete(challengeToken);
+
+      return res.status(400).json({
+        error: "Verification expired. Start password recovery again."
+      });
+    }
+
+    if (!submittedPhone) {
+      return res.status(400).json({
+        error: "Enter your full phone number."
+      });
+    }
+
+    challenge.attempts++;
+
+    const sales = await readSalesRecords();
+
+    const user = sales.find(record =>
+      String(record.email || "").trim().toLowerCase() === challenge.email
+    );
+
+    const savedPhone = normalizeRecoveryPhone(user?.phone);
+
+    if (!user || !savedPhone || submittedPhone !== savedPhone) {
+      if (challenge.attempts >= RECOVERY_MAX_ATTEMPTS) {
+        recoveryChallenges.delete(challengeToken);
+      }
+
+      return res.status(400).json({
+        error: "Invalid verification. Try again later."
+      });
+    }
+
+    recoveryChallenges.delete(challengeToken);
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+
+    recoveryChallenges.set(resetToken, {
+      email: challenge.email,
+      verified: true,
+      expiresAt: Date.now() + RECOVERY_TOKEN_TTL
+    });
+
+    return res.json({
+      success: true,
+      resetToken,
+      message: "Phone number verified. You can now create a new password."
+    });
+
+  } catch (error) {
+    console.error("Forgot password phone verification failed:", error);
+
+    return res.status(500).json({
+      error: "Unable to verify your phone number. Please try again."
+    });
+  }
+});
+
+
+// STEP 3: RESET PASSWORD
+app.post("/api/forgot-password/reset", async (req, res) => {
+  try {
+    const resetToken = String(req.body.resetToken || "");
+    const newPassword = String(req.body.newPassword || "");
+    const confirmPassword = String(req.body.confirmPassword || "");
+
+    const recovery = recoveryChallenges.get(resetToken);
+
+    if (!recovery || !recovery.verified || recovery.expiresAt < Date.now()) {
+      recoveryChallenges.delete(resetToken);
+
+      return res.status(400).json({
+        error: "Password reset session expired. Start again."
+      });
+    }
+
+    if (newPassword.length < 5) {
+      return res.status(400).json({
+        error: "Password must contain at least 5 characters."
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        error: "Passwords do not match."
+      });
+    }
+
+    await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const user = sales.find(record =>
+        String(record.email || "").trim().toLowerCase() === recovery.email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), {
+          statusCode: 404
+        });
+      }
+
+      // Change only the password. Preserve all other profile data.
+      user.password = newPassword;
+
+      await writeSalesRecordsAtomically(sales);
+    });
+
+    recoveryChallenges.delete(resetToken);
+
+    return res.json({
+      success: true,
+      message: "Your password has been changed successfully. You can now log in."
+    });
+
+  } catch (error) {
+    console.error("Forgot password reset failed:", error);
+
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Unable to change your password."
+    });
+  }
+});
+
 
 // Start server.
 app.listen(PORT, () => {
