@@ -174,7 +174,7 @@ async function completeWithdrawal() {
         );
 
         setTimeout(() => {
-            window.location.href = "withdrwal.html";
+            window.location.href = "widthdraw.html";
         }, 1500);
 
     } catch (error) {
