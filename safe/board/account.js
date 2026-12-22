@@ -206,7 +206,7 @@ function initAccountPage(accountKey, user) {
                     sessionStorage.getItem("pendingWithdrawal");
 
                 if (pendingWithdrawal) {
-                    window.location.href = "withdrwal.html";
+                    window.location.href = "widthdraw.html";
                     return;
                 }
 
