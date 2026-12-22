@@ -7,10 +7,8 @@
 
     <title>Portfolio Settlement | SafeHaven</title>
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +37,6 @@
 
 <body class="bg-bgMain text-white font-sans min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased">
 
-    <!-- Main Container -->
     <div class="w-full max-w-md flex flex-col gap-5">
 
         <!-- Back to Wallet -->
@@ -81,7 +78,6 @@
                 </h1>
             </div>
 
-            <!-- Divider -->
             <div class="h-px bg-cardBorder w-full my-6"></div>
 
             <!-- Charges Breakdown -->
@@ -117,7 +113,6 @@
 
             </div>
 
-            <!-- Divider -->
             <div class="h-px bg-cardBorder w-full my-6"></div>
 
             <!-- Total Charges -->
@@ -134,7 +129,7 @@
                 </span>
             </div>
 
-            <!-- Highlighted Estimate Box -->
+            <!-- Charges Box -->
             <div class="bg-highlightBg border border-cardBorder/60 rounded-[18px] p-5 sm:p-6">
 
                 <p class="text-[#cbd5e1] text-sm sm:text-base font-medium mb-1.5">
@@ -150,15 +145,8 @@
                     </p>
                 </div>
 
-                <p class="text-xs text-[#94a3b8] mt-3 leading-relaxed">
-                    This is an illustrative calculation using the displayed rates.
-                    Actual tax depends on taxable gains and applicable rules.
-                    This estimate is not a payment request.
-                </p>
-
             </div>
 
-            <!-- Divider -->
             <div class="h-px bg-cardBorder w-full my-6"></div>
 
             <!-- Countdown Section -->
@@ -238,7 +226,6 @@
     </div>
 
     <!-- Authentication -->
-    <!-- Keep this path correct for your project folder. -->
     <script src="auth-check.js"></script>
 
     <script>
@@ -334,10 +321,10 @@
 
                 const interest = parseBalance(user.Tintrest);
 
-                // Total Portfolio = Tamount + Tintrest.
-                const totalPortfolio = amount + interest;
+                // Total portfolio = Tamount + Tintrest + Tintrest.
+                const totalPortfolio = amount + interest + interest;
 
-                // Calculate illustrative percentages.
+                // Calculate percentages from the total portfolio.
                 const tax = totalPortfolio * TAX_RATE;
 
                 const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
@@ -415,7 +402,7 @@
 
                 timerInterval = null;
 
-                timerLabel.textContent = "Session expired";
+                timerLabel.textContent = "Returning to wallet...";
 
                 timerDisplay.textContent = "00:00";
 
@@ -441,8 +428,6 @@
                 timerProgress.classList.remove("bg-accentAmber");
 
                 timerProgress.classList.add("bg-accentRed");
-
-                timerLabel.textContent = "Returning to wallet...";
 
                 // Return to wallet after countdown expires.
                 setTimeout(() => {
