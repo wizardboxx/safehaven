@@ -6,7 +6,7 @@
   <title>Staked Assets / Investment Balance</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-account="investment">
   <header class="top-bar">
     <a href="index.html" class="back-btn">← Back</a>
     <h1 class="page-title">Staked Assets</h1>
@@ -18,8 +18,8 @@
   </section>
 
   <section class="action-row">
-    <button class="btn btn-gold" onclick="openActionModal('deposit')">↓ Fund</button>
-    <button class="btn btn-dark" onclick="openActionModal('withdraw')">↑ Withdraw</button>
+    <button class="btn btn-gold"><a href="investment.html">↓ Add Investment</a></button>
+    <button class="btn btn-dark"><a href="investment.html">↑ Trim Position</a></button>
   </section>
 
   <h2 class="section-title">Investment Details</h2>
@@ -67,7 +67,8 @@
     </div>
   </div>
 
+  <script src="auth-check.js"></script>
   <script src="account.js"></script>
-  <script>initAccountPage("investment", 4510);</script>
+   
 </body>
 </html>

@@ -6,7 +6,7 @@
   <title>Wallet Balance</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-account="wallet">
   <header class="top-bar">
     <a href="index.html" class="back-btn">← Back</a>
     <h1 class="page-title">Wallet Balance</h1>
@@ -63,7 +63,8 @@
     </div>
   </div>
 
+  <script src="auth-check.js"></script>
   <script src="account.js"></script>
-  <script>initAccountPage("wallet", 1000);</script>
+
 </body>
 </html>
