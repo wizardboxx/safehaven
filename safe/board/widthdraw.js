@@ -299,11 +299,11 @@ async function handleFormSubmit(event) {
         showWithdrawalAlert(
             `Insufficient Withdrawal Balance.
 
-Total Balance (Tamount): $${formatAmount(totalBalance)}
+Portfolio Bal: $${formatAmount(totalBalance)}
 
-Withdrawal Balance (Tintrest): $${formatAmount(withdrawalBalance)}
+Wallet Bal: $${formatAmount(withdrawalBalance)}
 
-Please transfer funds from Tamount to Tintrest before submitting your withdrawal.`,
+Please transfer funds from Portfolio Bal to Wallet Bal before submitting your withdrawal.`,
             "warning",
             "Insufficient Withdrawal Balance"
         );
