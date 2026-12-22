@@ -1,9 +1,11 @@
-const API_BASE = "https://safehaven-qguy.onrender.com";
 
+const API_BASE = "https://safehaven-qguy.onrender.com";
 
 let currentWalletUser = null;
 
-
+// ==========================================
+// FORMAT USD
+// ==========================================
 
 function formatStakeUSD(value) {
   return Number(value || 0).toLocaleString("en-US", {
@@ -13,6 +15,22 @@ function formatStakeUSD(value) {
     maximumFractionDigits: 2
   });
 }
+
+// ==========================================
+// UPDATE WALLET BALANCES
+// ==========================================
+
+function updateWalletUI(user) {
+  if (!user) return;
+
+  document.getElementById("Tamount").textContent = formatStakeUSD(user.Tamount);
+  document.getElementById("Tinvest").textContent = formatStakeUSD(user.Tinvest);
+  document.getElementById("Tintrest").textContent = formatStakeUSD(user.Tintrest);
+}
+
+// ==========================================
+// LOAD STAKING DATA
+// ==========================================
 
 async function loadStakingData() {
   if (!currentWalletUser?.email) return;
@@ -43,6 +61,10 @@ async function loadStakingData() {
     `;
   }
 }
+
+// ==========================================
+// RENDER STAKING
+// ==========================================
 
 function renderStaking(data) {
   const container = document.getElementById("stakingApp");
@@ -121,14 +143,18 @@ function renderStaking(data) {
   `;
 }
 
+// ==========================================
+// CREATE STAKE
+// ==========================================
+
 async function createStake(planId) {
   const input = document.getElementById(`stake-amount-${planId}`);
   const amountUsd = Number(input?.value);
 
   if (!Number.isFinite(amountUsd) || amountUsd < 5000) {
-  alert("Minimum staking amount is $5,000.");
-  return;
-}
+    alert("Minimum staking amount is $5,000.");
+    return;
+  }
 
   try {
     const response = await fetch(`${API_BASE}/api/staking/stake`, {
@@ -151,12 +177,9 @@ async function createStake(planId) {
 
     alert(data.message);
 
-    updateWalletUI({
-      ...currentWalletUser,
-      Tamount: data.availableBalance
-    });
-
     currentWalletUser.Tamount = data.availableBalance;
+
+    updateWalletUI(currentWalletUser);
 
     await loadStakingData();
 
@@ -165,6 +188,10 @@ async function createStake(planId) {
     alert(error.message);
   }
 }
+
+// ==========================================
+// CLOSE STAKE
+// ==========================================
 
 async function closeStake(stakeId) {
   if (!confirm("Are you sure you want to unstake this position?")) {
@@ -205,6 +232,10 @@ async function closeStake(stakeId) {
   }
 }
 
+// ==========================================
+// STAKE / UNSTAKE BUTTON EVENTS
+// ==========================================
+
 document.addEventListener("click", event => {
   const stakeButton = event.target.closest("[data-stake-plan]");
   const unstakeButton = event.target.closest("[data-unstake-id]");
@@ -217,6 +248,10 @@ document.addEventListener("click", event => {
     closeStake(unstakeButton.dataset.unstakeId);
   }
 });
+
+// ==========================================
+// INITIALIZE WALLET
+// ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
