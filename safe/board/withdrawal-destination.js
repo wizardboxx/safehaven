@@ -6,12 +6,14 @@ const API = "https://safehaven-qguy.onrender.com";
 let selectedDestination = null;
 let currentUser = null;
 let pendingWithdrawal = null;
-let submitting = false;
 
 const container = document.getElementById("destinationContainer");
 const loading = document.getElementById("loading");
 const emptyOptions = document.getElementById("emptyOptions");
 const completeButton = document.getElementById("completeWithdrawal");
+
+const settlementModal = document.getElementById("settlementModal");
+const continueSettlement = document.getElementById("continueSettlement");
 
 function showDestinationAlert(message, type = "info", title = "Withdrawal") {
     if (typeof window.showAlert === "function") {
@@ -125,75 +127,70 @@ async function loadDestinations() {
     }
 }
 
-async function completeWithdrawal() {
-    if (submitting) return;
+// OPEN SETTLEMENT NOTICE POPUP
+function completeWithdrawal(event) {
+    if (event) {
+        event.preventDefault();
+    }
 
     if (!selectedDestination) {
-        showDestinationAlert("Please select a bank account or card.", "warning");
+        showDestinationAlert(
+            "Please select a bank account or card.",
+            "warning"
+        );
         return;
     }
 
     if (!pendingWithdrawal || !currentUser) {
-        showDestinationAlert("Withdrawal details are missing. Please start again.", "error");
+        showDestinationAlert(
+            "Withdrawal details are missing. Please start again.",
+            "error"
+        );
         return;
     }
 
-    submitting = true;
-    completeButton.disabled = true;
-    completeButton.textContent = "Processing Withdrawal...";
-
-    try {
-        const response = await fetch(`${API}/api/withdrawals`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: currentUser.email,
-                asset: pendingWithdrawal.asset,
-                amount: pendingWithdrawal.amount,
-                destinationType: selectedDestination.type,
-                destinationOrderId: selectedDestination.orderId
-            })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                result.error || "Withdrawal request failed."
-            );
-        }
-
-        sessionStorage.removeItem("pendingWithdrawal");
-
+    if (!settlementModal) {
         showDestinationAlert(
-            `Your withdrawal was submitted successfully. Reference: ${result.orderId}`,
-            "success",
-            "Withdrawal Submitted"
-        );
-
-        setTimeout(() => {
-            window.location.href = "widthdraw.html";
-        }, 1500);
-
-    } catch (error) {
-        console.error("Complete withdrawal error:", error);
-
-        showDestinationAlert(
-            error.message || "Unable to complete withdrawal.",
+            "Settlement notice popup could not be found.",
             "error"
         );
-
-    } finally {
-        submitting = false;
-        completeButton.disabled = !selectedDestination;
-        completeButton.textContent = "Complete Withdrawal";
+        return;
     }
+
+    settlementModal.style.display = "flex";
 }
 
+// CONTINUE TO SETTLEMENT PAGE
+function goToSettlement(event) {
+    if (event) {
+        event.preventDefault();
+    }
+
+    if (!selectedDestination || !pendingWithdrawal || !currentUser) {
+        showDestinationAlert(
+            "Withdrawal details are missing. Please start again.",
+            "error"
+        );
+        return;
+    }
+
+    // Preserve selected destination for the next page.
+    sessionStorage.setItem(
+        "selectedWithdrawalDestination",
+        JSON.stringify(selectedDestination)
+    );
+
+    window.location.href = "Settlement.html";
+}
+
+// BUTTON EVENTS
 completeButton.addEventListener("click", completeWithdrawal);
 
+if (continueSettlement) {
+    continueSettlement.addEventListener("click", goToSettlement);
+}
+
+// LOAD WITHDRAWAL DETAILS
 document.addEventListener("DOMContentLoaded", async () => {
     try {
         const user = await window.authReady;
@@ -205,13 +202,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         const saved = sessionStorage.getItem("pendingWithdrawal");
 
         if (!saved) {
-            throw new Error("No pending withdrawal was found. Please start again.");
+            throw new Error(
+                "No pending withdrawal was found. Please start again."
+            );
         }
 
         pendingWithdrawal = JSON.parse(saved);
 
         const amount = Number(pendingWithdrawal.amount);
-        const asset = pendingWithdrawal.asset;
+        const asset = String(pendingWithdrawal.asset || "").toUpperCase();
 
         if (
             !Number.isFinite(amount) ||
@@ -221,6 +220,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             throw new Error("Invalid withdrawal details.");
         }
 
+        pendingWithdrawal.asset = asset;
+
         document.getElementById("withdrawalSummary").textContent =
             `Withdrawal Amount: ${amount} ${asset}`;
 
@@ -228,6 +229,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     } catch (error) {
         console.error("Destination page error:", error);
+
         loading.textContent = error.message;
 
         showDestinationAlert(error.message, "error");
