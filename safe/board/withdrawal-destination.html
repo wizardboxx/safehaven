@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdrawal Destination</title>
+
+    <link rel="stylesheet" href="global-alert.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #0b1220;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+        }
+
+        .destination-card {
+            background: #151f30;
+            border: 1px solid #29364a;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 14px 0;
+            cursor: pointer;
+        }
+
+        .destination-card.selected {
+            border: 2px solid #00c896;
+            background: #142c30;
+        }
+
+        .destination-card h3 {
+            margin: 0 0 10px;
+        }
+
+        .destination-card p {
+            color: #aab7ca;
+            margin: 6px 0;
+        }
+
+        button, .add-link {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #00c896;
+            color: #061b16;
+            font-weight: bold;
+            font-size: 15px;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #29364a;
+            color: white;
+        }
+
+        .muted {
+            color: #aab7ca;
+        }
+
+        .section-title {
+            margin-top: 28px;
+        }
+
+        #loading {
+            color: #aab7ca;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="withdrwal.html" style="color:#00c896;text-decoration:none;">
+        ← Back to Withdrawal
+    </a>
+
+    <h2>Select Withdrawal Destination</h2>
+
+    <p class="muted" id="withdrawalSummary">
+        Loading withdrawal details...
+    </p>
+
+    <p id="loading">Loading your linked accounts...</p>
+
+    <div id="destinationContainer"></div>
+
+    <div id="emptyOptions" hidden>
+        <p class="muted">You don't have any active linked bank accounts or cards.</p>
+
+        <a class="add-link" href="addBank.html">
+            Link Bank Account
+        </a>
+
+        <a class="add-link secondary" href="addCard.html">
+            Add Card
+        </a>
+    </div>
+
+    <button id="completeWithdrawal" disabled>
+        Complete Withdrawal
+    </button>
+
+</div>
+
+<script src="global-alert.js"></script>
+<script src="auth-check.js"></script>
+<script src="withdrawal-destination.js"></script>
+
+</body>
+</html>

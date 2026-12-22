@@ -1281,6 +1281,73 @@ app.get("/get-linked-banks", async (req, res) => {
 
 
 
+app.get("/api/withdrawal-destinations", async (req, res) => {
+    try {
+        const email = String(req.query.email || "")
+            .trim()
+            .toLowerCase();
+
+        if (!email) {
+            return res.status(400).json({
+                error: "User email is required."
+            });
+        }
+
+        const cardPath = path.join(__dirname, "linkc.json");
+        const bankPath = path.join(__dirname, "linkb.json");
+
+        const cards = fs.existsSync(cardPath)
+            ? JSON.parse(await fs.promises.readFile(cardPath, "utf8"))
+            : [];
+
+        const banks = fs.existsSync(bankPath)
+            ? JSON.parse(await fs.promises.readFile(bankPath, "utf8"))
+            : [];
+
+        if (!Array.isArray(cards) || !Array.isArray(banks)) {
+            throw new Error("Invalid linked records format.");
+        }
+
+        const liveCards = cards
+            .filter(card =>
+                String(card.userEmail || "").trim().toLowerCase() === email &&
+                String(card.visibility || "").toLowerCase() === "live"
+            )
+            .map(card => ({
+                orderId: card.orderId || "",
+                name: card.name || "",
+                type: card.cType || "",
+                number: String(card.phone || "").replace(/\D/g, "").slice(-4)
+            }));
+
+        const liveBanks = banks
+            .filter(bank =>
+                String(bank.userEmail || "").trim().toLowerCase() === email &&
+                String(bank.visibility || "").toLowerCase() === "live"
+            )
+            .map(bank => ({
+                orderId: bank.orderId || "",
+                name: bank.name || "",
+                bank: bank.bank || "",
+                type: bank.type || "",
+                accountLast4: String(bank.Anumber || "").slice(-4)
+            }));
+
+        return res.json({
+            success: true,
+            cards: liveCards,
+            banks: liveBanks
+        });
+
+    } catch (error) {
+        console.error("Withdrawal destinations error:", error);
+
+        return res.status(500).json({
+            error: "Unable to load withdrawal destinations."
+        });
+    }
+});
+
 
 app.get("/cart", async (req, res) => {
   if (!fs.existsSync("cart.json")) {
@@ -2011,143 +2078,246 @@ app.post("/api/forgot-password/reset", async (req, res) => {
 // Withdrawals are deducted from Tintrest only.
 // ======================================================
 
+
 app.post("/api/withdrawals", async (req, res) => {
-  try {
-    const email = String(req.body.email || "").trim().toLowerCase();
-    const asset = String(req.body.asset || "").trim().toUpperCase();
-    const address = String(req.body.address || "").trim();
+    try {
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const asset = String(req.body.asset || "").trim().toUpperCase();
 
-    const amountText = String(req.body.amount ?? "").trim();
+        const destinationType = String(
+            req.body.destinationType || ""
+        ).trim().toLowerCase();
 
-    const amount = /^(?:0|[1-9]\d*)(?:\.\d{1,8})?$/.test(amountText)
-      ? Number(amountText)
-      : NaN;
+        const destinationOrderId = String(
+            req.body.destinationOrderId || ""
+        ).trim();
 
-    const minimums = {
-      USD: 10,
-      USDT: 10,
-      BTC: 0.0001
-    };
+        const amountText = String(req.body.amount ?? "").trim();
 
-    if (!email || !email.includes("@")) {
-      return res.status(400).json({ error: "Valid account email is required." });
-    }
+        const amount = /^(?:0|[1-9]\d*)(?:\.\d{1,8})?$/.test(amountText)
+            ? Number(amountText)
+            : NaN;
 
-    if (!minimums[asset]) {
-      return res.status(400).json({ error: "Unsupported withdrawal asset." });
-    }
+        const minimums = {
+            USD: 10,
+            USDT: 10,
+            BTC: 0.0001
+        };
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return res.status(400).json({ error: "Enter a valid withdrawal amount." });
-    }
+        if (!email || !email.includes("@")) {
+            return res.status(400).json({
+                error: "Valid account email is required."
+            });
+        }
 
-    if (amount < minimums[asset]) {
-      return res.status(400).json({
-        error: `Minimum withdrawal is ${minimums[asset]} ${asset}.`
-      });
-    }
+        if (!minimums[asset]) {
+            return res.status(400).json({
+                error: "Unsupported withdrawal asset."
+            });
+        }
 
-    if (!address || address.length < 3) {
-      return res.status(400).json({ error: "Enter a valid destination address." });
-    }
+        if (!Number.isFinite(amount) || amount <= 0) {
+            return res.status(400).json({
+                error: "Enter a valid withdrawal amount."
+            });
+        }
 
-    let amountUsd = amount;
+        if (amount < minimums[asset]) {
+            return res.status(400).json({
+                error: `Minimum withdrawal is ${minimums[asset]} ${asset}.`
+            });
+        }
 
-    // Convert BTC withdrawal amount to USD on the server.
-    if (asset === "BTC") {
-      const response = await fetch(
-        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"
-      );
+        if (!["bank", "card"].includes(destinationType)) {
+            return res.status(400).json({
+                error: "Select a valid withdrawal destination."
+            });
+        }
 
-      if (!response.ok) {
-        return res.status(503).json({
-          error: "Unable to retrieve the BTC exchange rate. Try again."
+        if (!destinationOrderId) {
+            return res.status(400).json({
+                error: "Select a bank account or card."
+            });
+        }
+
+        let amountUsd = amount;
+
+        if (asset === "BTC") {
+            const response = await fetch(
+                "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"
+            );
+
+            if (!response.ok) {
+                return res.status(503).json({
+                    error: "Unable to retrieve the BTC exchange rate. Try again."
+                });
+            }
+
+            const data = await response.json();
+            const btcPrice = Number(data.bitcoin?.usd);
+
+            if (!Number.isFinite(btcPrice) || btcPrice <= 0) {
+                return res.status(503).json({
+                    error: "BTC exchange rate is unavailable."
+                });
+            }
+
+            amountUsd = amount * btcPrice;
+        }
+
+        const result = await withSalesWriteLock(async () => {
+
+            // ======================================
+            // VERIFY SELECTED BANK OR CARD
+            // ======================================
+
+            const fileName = destinationType === "bank"
+                ? "linkb.json"
+                : "linkc.json";
+
+            const filePath = path.join(__dirname, fileName);
+
+            if (!fs.existsSync(filePath)) {
+                throw Object.assign(
+                    new Error("Withdrawal destination not found."),
+                    { statusCode: 404 }
+                );
+            }
+
+            const records = JSON.parse(
+                await fs.promises.readFile(filePath, "utf8")
+            );
+
+            if (!Array.isArray(records)) {
+                throw Object.assign(
+                    new Error("Invalid destination records."),
+                    { statusCode: 500 }
+                );
+            }
+
+            const destination = records.find(record =>
+                String(record.orderId || "").trim() === destinationOrderId &&
+                String(record.userEmail || "").trim().toLowerCase() === email &&
+                String(record.visibility || "").toLowerCase() === "live"
+            );
+
+            if (!destination) {
+                throw Object.assign(
+                    new Error("This bank account or card is unavailable. Please select another destination."),
+                    { statusCode: 404 }
+                );
+            }
+
+            // Create a safe destination description for history.
+            let address;
+
+            if (destinationType === "bank") {
+                const accountNumber = String(destination.Anumber || "");
+                const last4 = accountNumber.slice(-4);
+
+                if (!last4) {
+                    throw Object.assign(
+                        new Error("Invalid bank account details."),
+                        { statusCode: 400 }
+                    );
+                }
+
+                address = `${destination.bank || "Bank"} account ending ${last4}`;
+            } else {
+                const cardNumber = String(destination.phone || "")
+                    .replace(/\D/g, "");
+
+                const last4 = cardNumber.slice(-4);
+
+                if (!last4) {
+                    throw Object.assign(
+                        new Error("Invalid card details."),
+                        { statusCode: 400 }
+                    );
+                }
+
+                address = `${destination.cType || "Card"} ending ${last4}`;
+            }
+
+            // ======================================
+            // CHECK USER AND DEDUCT TINTREST
+            // ======================================
+
+            const sales = await readSalesRecords();
+
+            const user = sales.find(record =>
+                String(record.email || "").trim().toLowerCase() === email
+            );
+
+            if (!user) {
+                throw Object.assign(
+                    new Error("Account not found."),
+                    { statusCode: 404 }
+                );
+            }
+
+            const availableBalance = parseLedgerAmount(
+                user.Tintrest ?? 0
+            );
+
+            if (!Number.isFinite(availableBalance) || availableBalance < 0) {
+                throw Object.assign(
+                    new Error("Your withdrawal balance is invalid."),
+                    { statusCode: 409 }
+                );
+            }
+
+            if (amountUsd > availableBalance) {
+                throw Object.assign(
+                    new Error("Insufficient Tintrest balance. Transfer funds from Tamount first."),
+                    { statusCode: 400 }
+                );
+            }
+
+            user.Tintrest = formatLedgerAmount(
+                availableBalance - amountUsd
+            );
+
+            if (!Array.isArray(user.history)) {
+                user.history = [];
+            }
+
+            const now = new Date();
+
+            const orderId = `WTH-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+
+            user.history.push({
+                orderId,
+                date: now.toLocaleDateString("en-US"),
+                time: now.toLocaleTimeString("en-US"),
+                type: "Withdrawal",
+                method: asset,
+                amount: `${amount} ${asset}`,
+                status: "Pending",
+                address,
+                destinationType,
+                destinationOrderId
+            });
+
+            await writeSalesRecordsAtomically(sales);
+
+            return {
+                success: true,
+                orderId,
+                message: "Withdrawal request submitted.",
+                remainingBalance: user.Tintrest
+            };
         });
-      }
 
-      const data = await response.json();
-      const btcPrice = Number(data.bitcoin?.usd);
+        return res.json(result);
 
-      if (!Number.isFinite(btcPrice) || btcPrice <= 0) {
-        return res.status(503).json({
-          error: "BTC exchange rate is unavailable."
+    } catch (error) {
+        console.error("Withdrawal error:", error);
+
+        return res.status(error.statusCode || 500).json({
+            error: error.message || "Unable to process withdrawal."
         });
-      }
-
-      amountUsd = amount * btcPrice;
     }
-
-    const result = await withSalesWriteLock(async () => {
-      const sales = await readSalesRecords();
-
-      const user = sales.find(record =>
-        String(record.email || "").trim().toLowerCase() === email
-      );
-
-      if (!user) {
-        throw Object.assign(new Error("Account not found."), {
-          statusCode: 404
-        });
-      }
-
-      const availableBalance = parseLedgerAmount(user.Tintrest ?? 0);
-
-      if (!Number.isFinite(availableBalance) || availableBalance < 0) {
-        throw Object.assign(new Error("Your withdrawal balance is invalid."), {
-          statusCode: 409
-        });
-      }
-
-      if (amountUsd > availableBalance) {
-        throw Object.assign(
-          new Error(
-            "Not enough balance in your withdrawal account. Please transfer funds from Tamount to Tintrest before withdrawing."
-          ),
-          { statusCode: 400 }
-        );
-      }
-
-      user.Tintrest = formatLedgerAmount(
-        availableBalance - amountUsd
-      );
-
-      if (!Array.isArray(user.history)) {
-        user.history = [];
-      }
-
-      const now = new Date();
-      const orderId = `WTH-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
-
-      user.history.push({
-        orderId,
-        date: now.toLocaleDateString("en-US"),
-        time: now.toLocaleTimeString("en-US"),
-        type: "Withdrawal",
-        method: asset,
-        amount: `${amount} ${asset}`,
-        status: "Pending",
-        address
-      });
-
-      await writeSalesRecordsAtomically(sales);
-
-      return {
-        success: true,
-        orderId,
-        message: "Withdrawal request submitted.",
-        remainingBalance: user.Tintrest
-      };
-    });
-
-    return res.json(result);
-
-  } catch (error) {
-    console.error("Withdrawal error:", error);
-
-    return res.status(error.statusCode || 500).json({
-      error: error.message || "Unable to process withdrawal."
-    });
-  }
 });
 
 //--/

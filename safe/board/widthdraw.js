@@ -42,19 +42,75 @@ function formatAmount(value, decimals = 2) {
     });
 }
 
-function redirectToTotalBalance(amount, asset, address) {
+// ==========================================
+// SAVE PENDING WITHDRAWAL
+// ==========================================
+
+function savePendingWithdrawal(amount, asset) {
     sessionStorage.setItem("pendingWithdrawal", JSON.stringify({
         amount,
         asset,
-        address,
         returnTo: "withdrwal.html"
     }));
+}
 
+// ==========================================
+// REDIRECT TO TOTAL BALANCE
+// ==========================================
+
+function redirectToTotalBalance(amount, asset) {
+    savePendingWithdrawal(amount, asset);
     window.location.href = "total-balance.html";
 }
 
 // ==========================================
-// LOAD USER BALANCES FROM AUTHENTICATED PROFILE
+// REDIRECT TO DESTINATION SELECTION
+// ==========================================
+
+function redirectToDestinations(amount, asset) {
+    savePendingWithdrawal(amount, asset);
+    window.location.href = "withdrawal-destination.html";
+}
+
+// ==========================================
+// RESTORE PENDING WITHDRAWAL
+// ==========================================
+
+function restorePendingWithdrawal() {
+    const pending = sessionStorage.getItem("pendingWithdrawal");
+
+    if (!pending) return;
+
+    try {
+        const saved = JSON.parse(pending);
+
+        if (!saved || !withdrawalAssets[saved.asset]) {
+            throw new Error("Invalid pending withdrawal details.");
+        }
+
+        const amountInput = getElement("withdrawAmount");
+        const assetSelect = getElement("withdrawAsset");
+
+        if (assetSelect) {
+            assetSelect.value = saved.asset;
+        }
+
+        if (amountInput) {
+            amountInput.value = saved.amount;
+        }
+
+        syncWithdrawMetrics();
+
+        console.log("Pending withdrawal restored.");
+
+    } catch (error) {
+        console.error("Could not restore pending withdrawal:", error);
+        sessionStorage.removeItem("pendingWithdrawal");
+    }
+}
+
+// ==========================================
+// LOAD USER BALANCES
 // ==========================================
 
 function loadWithdrawalBalance(user) {
@@ -67,17 +123,16 @@ function loadWithdrawalBalance(user) {
 
     if (user.Tamount === undefined || user.Tintrest === undefined) {
         console.error("Missing balance fields:", user);
+
         showWithdrawalAlert(
             "Your account balance information is incomplete.",
             "error"
         );
+
         return;
     }
 
-    // Total balance.
     totalBalance = parseAmount(user.Tamount);
-
-    // Available withdrawal balance.
     withdrawalBalance = parseAmount(user.Tintrest);
 
     const balanceLabel = getElement("labelTotalBalance");
@@ -94,33 +149,30 @@ function loadWithdrawalBalance(user) {
 // ==========================================
 
 async function refreshWithdrawalBalance() {
-    try {
-        const response = await fetch(`${API}/sales.json`, {
-            cache: "no-store"
-        });
+    const response = await fetch(`${API}/sales.json`, {
+        cache: "no-store"
+    });
 
-        if (!response.ok) {
-            throw new Error("Unable to refresh account balance.");
-        }
-
-        const users = await response.json();
-
-        const email = localStorage.getItem("userEmail");
-
-        const updatedUser = users.find(user =>
-            String(user.email || "").toLowerCase() ===
-            String(email || "").toLowerCase()
-        );
-
-        if (!updatedUser) {
-            throw new Error("Account could not be found.");
-        }
-
-        loadWithdrawalBalance(updatedUser);
-
-    } catch (error) {
-        console.error("Balance refresh error:", error);
+    if (!response.ok) {
+        throw new Error("Unable to refresh account balance.");
     }
+
+    const users = await response.json();
+
+    const email = localStorage.getItem("userEmail");
+
+    const updatedUser = users.find(user =>
+        String(user.email || "").trim().toLowerCase() ===
+        String(email || "").trim().toLowerCase()
+    );
+
+    if (!updatedUser) {
+        throw new Error("Account could not be found.");
+    }
+
+    loadWithdrawalBalance(updatedUser);
+
+    return updatedUser;
 }
 
 // ==========================================
@@ -138,6 +190,7 @@ async function loadBTCPrice() {
         }
 
         const data = await response.json();
+
         btcPrice = Number(data.bitcoin?.usd);
 
         if (!Number.isFinite(btcPrice) || btcPrice <= 0) {
@@ -218,10 +271,11 @@ async function fillMaxBalance() {
 
     if (withdrawalBalance <= 0) {
         showWithdrawalAlert(
-            "Your Withdrawal Balance (Tintrest) is empty. Please transfer funds from your Total Balance (Tamount) to Tintrest before withdrawing.",
+            "Your Withdrawal Balance (Tintrest) is empty. Please transfer funds from Total Balance (Tamount) first.",
             "warning",
             "Insufficient Withdrawal Balance"
         );
+
         return;
     }
 
@@ -236,6 +290,7 @@ async function fillMaxBalance() {
         }
 
         amountInput.value = (withdrawalBalance / btcPrice).toFixed(8);
+
     } else {
         amountInput.value = withdrawalBalance.toFixed(2);
     }
@@ -244,7 +299,7 @@ async function fillMaxBalance() {
 }
 
 // ==========================================
-// SUBMIT WITHDRAWAL
+// SUBMIT WITHDRAWAL DETAILS
 // ==========================================
 
 async function handleFormSubmit(event) {
@@ -254,11 +309,8 @@ async function handleFormSubmit(event) {
 
     const email = localStorage.getItem("userEmail");
     const asset = getSelectedAsset();
-
-    const addressInput = getElement("destinationAddress");
     const amountInput = getElement("withdrawAmount");
 
-    const address = addressInput?.value.trim() || "";
     const amount = parseAmount(amountInput?.value);
 
     if (!email || !currentUser) {
@@ -268,11 +320,6 @@ async function handleFormSubmit(event) {
 
     if (!withdrawalAssets[asset]) {
         showWithdrawalAlert("Select a supported asset.", "error");
-        return;
-    }
-
-    if (!address || address.length < 3) {
-        showWithdrawalAlert("Enter a valid destination address.", "warning");
         return;
     }
 
@@ -286,6 +333,7 @@ async function handleFormSubmit(event) {
             `Minimum withdrawal is ${getMinimumAmount()} ${asset}.`,
             "warning"
         );
+
         return;
     }
 
@@ -302,79 +350,48 @@ async function handleFormSubmit(event) {
         ? amount * btcPrice
         : amount;
 
-    // Refresh the profile before checking the withdrawal.
-    await refreshWithdrawalBalance();
-
-    // ONLY Tintrest can fund a withdrawal.
-    if (amountUsd > withdrawalBalance) {
-    showWithdrawalAlert(
-        `Insufficient withdrawal balance.
-
-Portfolio Balance: $${formatAmount(totalBalance)}
-
-Withdrawal Balance: $${formatAmount(withdrawalBalance)}
-
-You will be redirected to Total Balance to transfer funds from Tamount to Tintrest.`,
-        "warning",
-        "Insufficient Withdrawal Balance"
-    );
-
-    redirectToTotalBalance(amount, asset, address);
-    return;
-}
+    withdrawalBusy = true;
 
     const form = getElement("withdrawalForm");
     const submitButton = form?.querySelector('button[type="submit"]');
 
-    withdrawalBusy = true;
-
     if (submitButton) {
         submitButton.disabled = true;
         submitButton.dataset.originalText = submitButton.textContent;
-        submitButton.textContent = "Processing...";
+        submitButton.textContent = "Checking Balance...";
     }
 
     try {
-        const response = await fetch(`${API}/api/withdrawals`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email,
-                asset,
-                amount,
-                address
-            })
-        });
+        // Always check the latest account balance.
+        await refreshWithdrawalBalance();
 
-        const result = await response.json();
+        // Check Tintrest only.
+        if (amountUsd > withdrawalBalance) {
+            showWithdrawalAlert(
+                `Insufficient withdrawal balance.
 
-        if (!response.ok) {
-            throw new Error(
-                result.error ||
-                result.message ||
-                "Withdrawal request failed."
+Total Balance: $${formatAmount(totalBalance)}
+
+Withdrawal Balance: $${formatAmount(withdrawalBalance)}
+
+You will be redirected to transfer funds from Tamount to Tintrest.`,
+                "warning",
+                "Insufficient Withdrawal Balance"
             );
+
+            redirectToTotalBalance(amount, asset);
+            return;
         }
 
-        showWithdrawalAlert(
-            `Your withdrawal request has been submitted. Reference: ${result.orderId || "Submitted"}`,
-            "success",
-            "Withdrawal Submitted"
-        );
-
-        amountInput.value = "";
-        addressInput.value = "";
-
-        await refreshWithdrawalBalance();
-        calculateNetReceivable();
+        // Save withdrawal and proceed to bank/card selection.
+        redirectToDestinations(amount, asset);
+        return;
 
     } catch (error) {
-        console.error("Withdrawal error:", error);
+        console.error("Withdrawal balance check error:", error);
 
         showWithdrawalAlert(
-            error.message || "Unable to submit withdrawal.",
+            error.message || "Unable to check your withdrawal balance.",
             "error"
         );
 
@@ -383,7 +400,8 @@ You will be redirected to Total Balance to transfer funds from Tamount to Tintre
 
         if (submitButton) {
             submitButton.disabled = false;
-            submitButton.textContent = submitButton.dataset.originalText;
+            submitButton.textContent =
+                submitButton.dataset.originalText || "Continue";
         }
     }
 }
@@ -410,11 +428,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!user) return;
 
         loadWithdrawalBalance(user);
+
+        restorePendingWithdrawal();
+
         await loadBTCPrice();
 
         console.log("Withdrawal page initialized.");
+
     } catch (error) {
         console.error("Authentication error:", error);
-        showWithdrawalAlert("Unable to load your account.", "error");
+
+        showWithdrawalAlert(
+            "Unable to load your account.",
+            "error"
+        );
     }
 });
