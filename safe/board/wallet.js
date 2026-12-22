@@ -4,11 +4,13 @@ const API_BASE = "https://safehaven-qguy.onrender.com";
 let currentWalletUser = null;
 
 // ==========================================
-// FORMAT USD
+// FORMAT USD FOR STAKING
 // ==========================================
 
 function formatStakeUSD(value) {
-  return Number(value || 0).toLocaleString("en-US", {
+  const amount = Number(String(value ?? 0).replace(/[$,\s]/g, "")) || 0;
+
+  return amount.toLocaleString("en-US", {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,
@@ -23,9 +25,14 @@ function formatStakeUSD(value) {
 function updateWalletUI(user) {
   if (!user) return;
 
-  document.getElementById("Tamount").textContent = formatStakeUSD(user.Tamount);
-  document.getElementById("Tinvest").textContent = formatStakeUSD(user.Tinvest);
-  document.getElementById("Tintrest").textContent = formatStakeUSD(user.Tintrest);
+  document.getElementById("Tamount").textContent =
+    "$" + (user.Tamount ?? 0);
+
+  document.getElementById("Tinvest").textContent =
+    "$" + (user.Tinvest ?? 0);
+
+  document.getElementById("Tintrest").textContent =
+    "$" + (user.Tintrest ?? 0);
 }
 
 // ==========================================

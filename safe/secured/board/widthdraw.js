@@ -1,28 +1,18 @@
 
 "use strict";
 
+const API = "https://safehaven-qguy.onrender.com";
 
-
+let totalBalance = 0;
 let withdrawalBalance = 0;
+let currentUser = null;
 let btcPrice = 0;
 let withdrawalBusy = false;
 
 const withdrawalAssets = {
-    USD: {
-        name: "US Dollar (USD)",
-        min: 10,
-        fee: 0
-    },
-    USDT: {
-        name: "Tether (USDT)",
-        min: 10,
-        fee: 0
-    },
-    BTC: {
-        name: "Bitcoin (BTC)",
-        min: 0.0001,
-        fee: 0
-    }
+    USD: { min: 10, fee: 0 },
+    USDT: { min: 10, fee: 0 },
+    BTC: { min: 0.0001, fee: 0 }
 };
 
 function getElement(id) {
@@ -38,63 +28,151 @@ function showWithdrawalAlert(message, type = "info", title = "Withdrawal") {
 }
 
 function parseAmount(value) {
-    const amount = Number(String(value ?? "").replace(/[$,\s]/g, ""));
+    const amount = Number(
+        String(value ?? "").replace(/[$,₦\s]/g, "")
+    );
+
     return Number.isFinite(amount) ? amount : 0;
 }
 
 function formatAmount(value, decimals = 2) {
     return Number(value).toLocaleString("en-US", {
-        minimumFractionDigits: decimals,
+        minimumFractionDigits: 0,
         maximumFractionDigits: decimals
     });
 }
 
 // ==========================================
-// LOAD LOGGED-IN USER BALANCE
+// SAVE PENDING WITHDRAWAL
 // ==========================================
 
-async function loadWithdrawalBalance() {
+function savePendingWithdrawal(amount, asset) {
+    sessionStorage.setItem("pendingWithdrawal", JSON.stringify({
+        amount,
+        asset,
+        returnTo: "withdrwal.html"
+    }));
+}
+
+// ==========================================
+// REDIRECT TO TOTAL BALANCE
+// ==========================================
+
+function redirectToTotalBalance(amount, asset) {
+    savePendingWithdrawal(amount, asset);
+    window.location.href = "total-balance.html";
+}
+
+// ==========================================
+// REDIRECT TO DESTINATION SELECTION
+// ==========================================
+
+function redirectToDestinations(amount, asset) {
+    savePendingWithdrawal(amount, asset);
+    window.location.href = "withdrawal-destination.html";
+}
+
+// ==========================================
+// RESTORE PENDING WITHDRAWAL
+// ==========================================
+
+function restorePendingWithdrawal() {
+    const pending = sessionStorage.getItem("pendingWithdrawal");
+
+    if (!pending) return;
+
     try {
-        const email = localStorage.getItem("userEmail");
+        const saved = JSON.parse(pending);
 
-        if (!email) {
-            showWithdrawalAlert(
-                "Your session could not be verified. Please log in again.",
-                "error"
-            );
-            return;
+        if (!saved || !withdrawalAssets[saved.asset]) {
+            throw new Error("Invalid pending withdrawal details.");
         }
 
-        const response = await fetch(
-            `/api/user-dashboard?email=${encodeURIComponent(email)}`
-        );
+        const amountInput = getElement("withdrawAmount");
+        const assetSelect = getElement("withdrawAsset");
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || data.message || "Unable to load your balance.");
+        if (assetSelect) {
+            assetSelect.value = saved.asset;
         }
 
-        const user = data.user || data;
-
-        withdrawalBalance = parseAmount(user.Tamount);
-
-        const balanceLabel = getElement("labelTotalBalance");
-
-        if (balanceLabel) {
-            balanceLabel.textContent = `$${formatAmount(withdrawalBalance)}`;
+        if (amountInput) {
+            amountInput.value = saved.amount;
         }
 
         syncWithdrawMetrics();
 
+        console.log("Pending withdrawal restored.");
+
     } catch (error) {
-        console.error("Withdrawal balance error:", error);
+        console.error("Could not restore pending withdrawal:", error);
+        sessionStorage.removeItem("pendingWithdrawal");
+    }
+}
+
+// ==========================================
+// LOAD USER BALANCES
+// ==========================================
+
+function loadWithdrawalBalance(user) {
+    if (!user) {
+        showWithdrawalAlert("Unable to verify your account.", "error");
+        return;
+    }
+
+    currentUser = user;
+
+    if (user.Tamount === undefined || user.Tintrest === undefined) {
+        console.error("Missing balance fields:", user);
 
         showWithdrawalAlert(
-            error.message || "Unable to load your withdrawal balance.",
+            "Your account balance information is incomplete.",
             "error"
         );
+
+        return;
     }
+
+    totalBalance = parseAmount(user.Tamount);
+    withdrawalBalance = parseAmount(user.Tintrest);
+
+    const balanceLabel = getElement("labelTotalBalance");
+
+    if (balanceLabel) {
+        balanceLabel.textContent = "$" + formatAmount(totalBalance);
+    }
+
+    syncWithdrawMetrics();
+}
+
+// ==========================================
+// REFRESH USER BALANCES
+// ==========================================
+
+async function refreshWithdrawalBalance() {
+    const response = await fetch(`${API}/sales.json`, {
+        cache: "no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error("Unable to refresh account balance.");
+    }
+
+    const users = await response.json();
+
+    const email = localStorage.getItem("userEmail");
+
+    const updatedUser = users.find(user =>
+        String(user.email || "").trim().toLowerCase() ===
+        String(email || "").trim().toLowerCase()
+    );
+
+    if (!updatedUser) {
+        throw new Error("Account could not be found.");
+    }
+
+    loadWithdrawalBalance(updatedUser);
+
+    return updatedUser;
 }
 
 // ==========================================
@@ -112,6 +190,7 @@ async function loadBTCPrice() {
         }
 
         const data = await response.json();
+
         btcPrice = Number(data.bitcoin?.usd);
 
         if (!Number.isFinite(btcPrice) || btcPrice <= 0) {
@@ -142,23 +221,12 @@ function setupWithdrawalAssets() {
     syncWithdrawMetrics();
 }
 
-// ==========================================
-// WITHDRAWAL METRICS
-// ==========================================
-
 function getSelectedAsset() {
-    const select = getElement("withdrawAsset");
-    return select ? select.value : "USD";
+    return getElement("withdrawAsset")?.value || "USD";
 }
 
 function getMinimumAmount() {
-    const asset = getSelectedAsset();
-    return withdrawalAssets[asset]?.min || 10;
-}
-
-function getNetworkFee() {
-    const asset = getSelectedAsset();
-    return withdrawalAssets[asset]?.fee || 0;
+    return withdrawalAssets[getSelectedAsset()]?.min || 10;
 }
 
 function syncWithdrawMetrics() {
@@ -187,18 +255,13 @@ function calculateNetReceivable() {
     const amount = parseAmount(amountInput.value);
     const asset = getSelectedAsset();
 
-    if (amount <= 0) {
-        netLabel.textContent = `0 ${asset}`;
-        return;
-    }
-
-    // The server currently deducts the entered amount only.
-    // Network fees are not deducted by the withdrawal route.
-    netLabel.textContent = `${formatAmount(amount, 8)} ${asset}`;
+    netLabel.textContent = amount > 0
+        ? `${formatAmount(amount, 8)} ${asset}`
+        : `0 ${asset}`;
 }
 
 // ==========================================
-// MAXIMUM WITHDRAWAL
+// MAX WITHDRAWAL
 // ==========================================
 
 async function fillMaxBalance() {
@@ -206,18 +269,23 @@ async function fillMaxBalance() {
 
     if (!amountInput) return;
 
+    if (withdrawalBalance <= 0) {
+        showWithdrawalAlert(
+            "Your Withdrawal Balance (Tintrest) is empty. Please transfer funds from Total Balance (Tamount) first.",
+            "warning",
+            "Insufficient Withdrawal Balance"
+        );
+
+        return;
+    }
+
     const asset = getSelectedAsset();
 
     if (asset === "BTC") {
-        if (!btcPrice) {
-            await loadBTCPrice();
-        }
+        if (!btcPrice) await loadBTCPrice();
 
         if (!btcPrice) {
-            showWithdrawalAlert(
-                "BTC price is currently unavailable. Please try again.",
-                "error"
-            );
+            showWithdrawalAlert("BTC price is unavailable.", "error");
             return;
         }
 
@@ -231,42 +299,32 @@ async function fillMaxBalance() {
 }
 
 // ==========================================
-// SUBMIT WITHDRAWAL
+// SUBMIT WITHDRAWAL DETAILS
 // ==========================================
 
 async function handleFormSubmit(event) {
-    if (event) event.preventDefault();
+    event.preventDefault();
 
     if (withdrawalBusy) return;
 
     const email = localStorage.getItem("userEmail");
     const asset = getSelectedAsset();
-
-    const addressInput = getElement("destinationAddress");
     const amountInput = getElement("withdrawAmount");
 
-    const address = addressInput?.value.trim() || "";
     const amount = parseAmount(amountInput?.value);
 
-    if (!email) {
+    if (!email || !currentUser) {
         showWithdrawalAlert("Please log in again.", "error");
         return;
     }
 
     if (!withdrawalAssets[asset]) {
-        showWithdrawalAlert("Please select a supported withdrawal asset.", "error");
+        showWithdrawalAlert("Select a supported asset.", "error");
         return;
     }
 
-    if (!address || address.length < 3) {
-        showWithdrawalAlert("Enter a valid destination address.", "warning");
-        addressInput?.focus();
-        return;
-    }
-
-    if (!Number.isFinite(amount) || amount <= 0) {
+    if (amount <= 0) {
         showWithdrawalAlert("Enter a valid withdrawal amount.", "warning");
-        amountInput?.focus();
         return;
     }
 
@@ -275,6 +333,7 @@ async function handleFormSubmit(event) {
             `Minimum withdrawal is ${getMinimumAmount()} ${asset}.`,
             "warning"
         );
+
         return;
     }
 
@@ -282,10 +341,7 @@ async function handleFormSubmit(event) {
         await loadBTCPrice();
 
         if (!btcPrice) {
-            showWithdrawalAlert(
-                "BTC exchange rate is unavailable. Please try again.",
-                "error"
-            );
+            showWithdrawalAlert("BTC price is unavailable.", "error");
             return;
         }
     }
@@ -294,67 +350,48 @@ async function handleFormSubmit(event) {
         ? amount * btcPrice
         : amount;
 
-    if (amountUsd > withdrawalBalance) {
-        showWithdrawalAlert("Insufficient available balance.", "error");
-        return;
-    }
-
-    const submitButton = getElement("withdrawalForm")
-        ?.querySelector('button[type="submit"], input[type="submit"]');
-
     withdrawalBusy = true;
+
+    const form = getElement("withdrawalForm");
+    const submitButton = form?.querySelector('button[type="submit"]');
 
     if (submitButton) {
         submitButton.disabled = true;
-        submitButton.dataset.originalText =
-            submitButton.textContent || submitButton.value || "";
-
-        if (submitButton.tagName === "INPUT") {
-            submitButton.value = "Processing...";
-        } else {
-            submitButton.textContent = "Processing...";
-        }
+        submitButton.dataset.originalText = submitButton.textContent;
+        submitButton.textContent = "Checking Balance...";
     }
 
     try {
-        const response = await fetch("/api/withdrawals", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email,
-                asset,
-                amount,
-                address
-            })
-        });
+        // Always check the latest account balance.
+        await refreshWithdrawalBalance();
 
-        const result = await response.json();
+        // Check Tintrest only.
+        if (amountUsd > withdrawalBalance) {
+            showWithdrawalAlert(
+                `Insufficient withdrawal balance.
 
-        if (!response.ok) {
-            throw new Error(
-                result.error || result.message || "Withdrawal request failed."
+Total Balance: $${formatAmount(totalBalance)}
+
+Withdrawal Balance: $${formatAmount(withdrawalBalance)}
+
+You will be redirected to transfer funds from Tamount to Tintrest.`,
+                "warning",
+                "Insufficient Withdrawal Balance"
             );
+
+            redirectToTotalBalance(amount, asset);
+            return;
         }
 
-        showWithdrawalAlert(
-            `Your withdrawal request has been submitted. Reference: ${result.orderId}`,
-            "success",
-            "Withdrawal Submitted"
-        );
-
-        if (amountInput) amountInput.value = "";
-        if (addressInput) addressInput.value = "";
-
-        await loadWithdrawalBalance();
-        calculateNetReceivable();
+        // Save withdrawal and proceed to bank/card selection.
+        redirectToDestinations(amount, asset);
+        return;
 
     } catch (error) {
-        console.error("Withdrawal submission error:", error);
+        console.error("Withdrawal balance check error:", error);
 
         showWithdrawalAlert(
-            error.message || "Unable to submit withdrawal.",
+            error.message || "Unable to check your withdrawal balance.",
             "error"
         );
 
@@ -363,18 +400,14 @@ async function handleFormSubmit(event) {
 
         if (submitButton) {
             submitButton.disabled = false;
-
-            if (submitButton.tagName === "INPUT") {
-                submitButton.value = submitButton.dataset.originalText;
-            } else {
-                submitButton.textContent = submitButton.dataset.originalText;
-            }
+            submitButton.textContent =
+                submitButton.dataset.originalText || "Continue";
         }
     }
 }
 
 // ==========================================
-// MAKE FUNCTIONS AVAILABLE TO HTML
+// HTML FUNCTIONS
 // ==========================================
 
 window.handleFormSubmit = handleFormSubmit;
@@ -383,14 +416,31 @@ window.fillMaxBalance = fillMaxBalance;
 window.calculateNetReceivable = calculateNetReceivable;
 
 // ==========================================
-// INITIALIZE PAGE
+// INITIALIZE
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
     setupWithdrawalAssets();
 
-    await loadWithdrawalBalance();
-    await loadBTCPrice();
+    try {
+        const user = await window.authReady;
 
-    console.log("Withdrawal page initialized. 2FA is disabled.");
+        if (!user) return;
+
+        loadWithdrawalBalance(user);
+
+        restorePendingWithdrawal();
+
+        await loadBTCPrice();
+
+        console.log("Withdrawal page initialized.");
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+
+        showWithdrawalAlert(
+            "Unable to load your account.",
+            "error"
+        );
+    }
 });

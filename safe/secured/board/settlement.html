@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Portfolio Settlement | SafeHaven</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#050608',
+                        cardBg: '#0a0c10',
+                        cardBorder: '#1e222b',
+                        highlightBg: '#161920',
+                        accentRed: '#ef4444',
+                        accentGreen: '#22c55e',
+                        accentAmber: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-bgMain text-white font-sans min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased">
+
+    <div class="w-full max-w-md flex flex-col gap-5">
+
+        <!-- Back to Wallet -->
+        <div>
+            <a
+                href="index.html"
+                class="inline-flex items-center gap-2 text-sm font-semibold text-[#94a3b8] hover:text-white transition-colors"
+            >
+                <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M19 12H5"></path>
+                    <path d="m12 19-7-7 7-7"></path>
+                </svg>
+                Back to Wallet
+            </a>
+        </div>
+
+        <!-- Financial Portfolio Card -->
+        <div class="bg-cardBg border border-cardBorder rounded-[24px] p-6 sm:p-8 shadow-2xl shadow-black/60 w-full transition-all duration-300">
+
+            <!-- Total Portfolio Balance -->
+            <div class="mb-6">
+                <p class="text-[#94a3b8] text-sm sm:text-base font-medium mb-1 tracking-wide">
+                    Total portfolio balance
+                </p>
+
+                <h1
+                    id="display-balance"
+                    class="text-white text-4xl sm:text-5xl font-extrabold tracking-tight break-words"
+                >
+                    Loading...
+                </h1>
+            </div>
+
+            <div class="h-px bg-cardBorder w-full my-6"></div>
+
+            <!-- Charges Breakdown -->
+            <div class="flex flex-col gap-4">
+
+                <!-- Capital Gains Tax -->
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-white text-base sm:text-lg font-bold">
+                        Capital Gains Tax (7.5%)
+                    </span>
+
+                    <span
+                        id="display-tax"
+                        class="text-white text-base sm:text-lg font-bold tabular-nums"
+                    >
+                        Calculating...
+                    </span>
+                </div>
+
+                <!-- Liquidity Fee -->
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-white text-base sm:text-lg font-bold">
+                        Liquidity Fee (1%)
+                    </span>
+
+                    <span
+                        id="display-fee"
+                        class="text-white text-base sm:text-lg font-bold tabular-nums"
+                    >
+                        Calculating...
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="h-px bg-cardBorder w-full my-6"></div>
+
+            <!-- Total Charges -->
+            <div class="flex items-center justify-between gap-4 mb-6">
+                <span class="text-white text-base sm:text-lg font-bold">
+                    Total charges applied (8.5%)
+                </span>
+
+                <span
+                    id="display-total-charges-row"
+                    class="text-accentRed text-lg sm:text-xl font-extrabold tabular-nums"
+                >
+                    Calculating...
+                </span>
+            </div>
+
+            <!-- Charges Box -->
+            <div class="bg-highlightBg border border-cardBorder/60 rounded-[18px] p-5 sm:p-6">
+
+                <p class="text-[#cbd5e1] text-sm sm:text-base font-medium mb-1.5">
+                    Total charges to be paid
+                </p>
+
+                <div class="flex items-baseline justify-between flex-wrap gap-2">
+                    <p
+                        id="display-charges-to-pay"
+                        class="text-accentGreen text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums"
+                    >
+                        Calculating...
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="h-px bg-cardBorder w-full my-6"></div>
+
+            <!-- Countdown Section -->
+            <div class="flex flex-col gap-4">
+
+                <div class="bg-bgMain border border-cardBorder rounded-2xl p-4">
+
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+
+                        <div class="flex items-center gap-2">
+                            <span
+                                id="timer-dot"
+                                class="w-2 h-2 rounded-full bg-accentAmber animate-pulse"
+                            ></span>
+
+                            <span
+                                id="timer-label"
+                                class="text-xs sm:text-sm font-medium text-[#cbd5e1]"
+                            >
+                                Payment window expires in
+                            </span>
+                        </div>
+
+                        <span
+                            id="timer-display"
+                            class="text-xs sm:text-sm font-bold text-accentAmber bg-accentAmber/10 border border-accentAmber/20 px-2.5 py-0.5 rounded-full tabular-nums"
+                        >
+                            15:00
+                        </span>
+
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-1.5 bg-cardBorder rounded-full overflow-hidden">
+                        <div
+                            id="timer-progress"
+                            class="h-full bg-accentAmber rounded-full transition-all duration-1000 ease-linear"
+                            style="width: 100%;"
+                        ></div>
+                    </div>
+
+                </div>
+
+                <!-- Centered BTC Wallet QR Code / Barcode -->
+                <div class="flex flex-col items-center gap-2.5">
+                    <div class="bg-white p-3.5 rounded-2xl shadow-lg inline-flex items-center justify-center">
+                        <!-- REPLACE THE src BELOW WITH YOUR ACTUAL BTC WALLET BARCODE / QR CODE IMAGE URL OR FILE PATH -->
+                        <img
+                            id="btc-qr-img"
+                            src="settle.jpg"
+                            alt="BTC Wallet QR Code"
+                            class="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-lg"
+                        />
+                    </div>
+                    <p class="text-[11px] text-[#64748b] text-center">
+                        Scan with any Bitcoin (BTC) wallet to complete payment
+                    </p>
+                </div>
+
+                <!-- BTC Wallet Address & Copy Button -->
+                <div class="flex flex-col gap-2">
+                    <label for="btc-wallet-address" class="text-xs font-semibold text-[#94a3b8] uppercase tracking-wider">
+                        Send payment to BTC wallet
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                            id="btc-wallet-address"
+                            type="text"
+                            readonly
+                            value="bc1q26ps620dq8uyufc9qcr9f0t47thj6uq0c8rynv"
+                            class="flex-1 bg-bgMain border border-cardBorder rounded-xl px-3.5 py-2.5 text-[#e2e8f0] text-xs sm:text-sm font-mono tracking-tight focus:outline-none select-all truncate"
+                        />
+                        <button
+                            id="copy-wallet-btn"
+                            type="button"
+                            class="shrink-0 flex items-center justify-center gap-2 bg-highlightBg hover:bg-[#1f242c] border border-cardBorder text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all active:scale-[0.98] cursor-pointer"
+                        >
+                            <svg id="copy-icon" class="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <svg id="check-icon" class="w-4 h-4 text-accentGreen hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span id="copy-wallet-text">Copy Wallet Address</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- down -->   
+
+            </div>
+
+        </div>
+
+    </div>
+     <!-- Custom Toast Notification (replaces alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-highlightBg border border-accentGreen/40 text-white px-5 py-2.5 rounded-full shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <svg class="w-4 h-4 text-accentGreen" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Toast -->
+    <div
+        id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-highlightBg border border-accentGreen/40 text-white px-5 py-2.5 rounded-full shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4"
+    >
+
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <!-- Authentication -->
+    <script src="auth-check.js"></script>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+
+        const HOME_PAGE = "index.html";
+
+        const TOTAL_DURATION = 15 * 60;
+
+        const TAX_RATE = 0.075;
+
+        const LIQUIDITY_RATE = 0.01;
+
+        let remainingSeconds = TOTAL_DURATION;
+
+        let timerInterval = null;
+
+
+        // DOM Elements - Wallet Copy
+        const btcWalletInput = document.getElementById('btc-wallet-address');
+        const copyWalletBtn = document.getElementById('copy-wallet-btn');
+        const copyWalletText = document.getElementById('copy-wallet-text');
+        const copyIcon = document.getElementById('copy-icon');
+        const checkIcon = document.getElementById('check-icon');
+        // ==========================================
+        // DOM ELEMENTS
+        // ==========================================
+
+        const displayBalance = document.getElementById("display-balance");
+
+        const displayTax = document.getElementById("display-tax");
+
+        const displayFee = document.getElementById("display-fee");
+
+        const displayTotalRow = document.getElementById("display-total-charges-row");
+
+        const displayCharges = document.getElementById("display-charges-to-pay");
+
+        const timerDot = document.getElementById("timer-dot");
+
+        const timerLabel = document.getElementById("timer-label");
+
+        const timerDisplay = document.getElementById("timer-display");
+
+        const timerProgress = document.getElementById("timer-progress");
+
+        // ==========================================
+        // FORMAT CURRENCY
+        // ==========================================
+
+        function formatUSD(value) {
+            return new Intl.NumberFormat("en-US", {
+                style: "currency",
+                currency: "USD",
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+
+        // ==========================================
+        // CONVERT ACCOUNT BALANCE TO NUMBER
+        // ==========================================
+
+        function parseBalance(value) {
+
+            if (value === null || value === undefined || value === "") {
+                throw new Error("Account balance is missing.");
+            }
+
+            const cleanedValue = String(value).replace(/[$,\s]/g, "");
+
+            const number = Number(cleanedValue);
+
+            if (!Number.isFinite(number)) {
+                throw new Error("Account balance is invalid.");
+            }
+
+            return number;
+        }
+
+        // ==========================================
+        // LOAD USER PORTFOLIO
+        // ==========================================
+
+        async function loadPortfolioBalance() {
+
+            try {
+
+                // Wait for auth-check.js to verify the session.
+                const user = await window.authReady;
+
+                if (!user) {
+                    throw new Error("User authentication failed.");
+                }
+
+                // Read actual account balances.
+                const amount = parseBalance(user.Tamount);
+
+                const interest = parseBalance(user.Tintrest);
+
+                // Total portfolio = Tamount + Tintrest + Tintrest.
+                const totalPortfolio = amount + interest + interest;
+
+                // Calculate percentages from the total portfolio.
+                const tax = totalPortfolio * TAX_RATE;
+
+                const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
+
+                const totalCharges = tax + liquidityFee;
+
+                // Display calculated values.
+                displayBalance.textContent = formatUSD(totalPortfolio);
+
+                displayTax.textContent = formatUSD(tax);
+
+                displayFee.textContent = formatUSD(liquidityFee);
+
+                displayTotalRow.textContent = formatUSD(totalCharges);
+
+                displayCharges.textContent = formatUSD(totalCharges);
+
+                console.log("Settlement portfolio loaded:", {
+                    email: user.email,
+                    Tamount: amount,
+                    Tintrest: interest,
+                    totalPortfolio,
+                    estimatedTax: tax,
+                    estimatedLiquidityFee: liquidityFee,
+                    estimatedTotal: totalCharges
+                });
+
+            } catch (error) {
+
+                console.error("Portfolio loading error:", error);
+
+                displayBalance.textContent = "Unavailable";
+
+                displayTax.textContent = "--";
+
+                displayFee.textContent = "--";
+
+                displayTotalRow.textContent = "--";
+
+                displayCharges.textContent = "--";
+
+            }
+
+        }
+
+        // ==========================================
+        // FORMAT COUNTDOWN
+        // ==========================================
+
+        function formatTime(seconds) {
+
+            const minutes = Math.floor(seconds / 60);
+
+            const remaining = seconds % 60;
+
+            return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+
+        }
+
+        // ==========================================
+        // UPDATE COUNTDOWN UI
+        // ==========================================
+
+        function updateTimerUI() {
+
+            timerDisplay.textContent = formatTime(remainingSeconds);
+
+            const percentage = (remainingSeconds / TOTAL_DURATION) * 100;
+
+            timerProgress.style.width = `${percentage}%`;
+
+            if (remainingSeconds <= 0) {
+
+                clearInterval(timerInterval);
+
+                timerInterval = null;
+
+                timerLabel.textContent = "Returning to wallet...";
+
+                timerDisplay.textContent = "00:00";
+
+                timerDot.classList.remove(
+                    "bg-accentAmber",
+                    "animate-pulse"
+                );
+
+                timerDot.classList.add("bg-accentRed");
+
+                timerDisplay.classList.remove(
+                    "text-accentAmber",
+                    "bg-accentAmber/10",
+                    "border-accentAmber/20"
+                );
+
+                timerDisplay.classList.add(
+                    "text-accentRed",
+                    "bg-accentRed/10",
+                    "border-accentRed/20"
+                );
+
+                timerProgress.classList.remove("bg-accentAmber");
+
+                timerProgress.classList.add("bg-accentRed");
+
+                // Return to wallet after countdown expires.
+                setTimeout(() => {
+                    window.location.replace(HOME_PAGE);
+                }, 1000);
+
+            }
+
+        }
+
+        // ==========================================
+        // START COUNTDOWN
+        // ==========================================
+
+        function startTimer() {
+
+            clearInterval(timerInterval);
+
+            remainingSeconds = TOTAL_DURATION;
+
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+
+                remainingSeconds = Math.max(0, remainingSeconds - 1);
+
+                updateTimerUI();
+
+            }, 1000);
+
+        }
+
+        // ==========================================
+        // INITIALIZE PAGE
+        // ==========================================
+        /**
+         * Copies the BTC wallet address to clipboard using document.execCommand('copy')
+         * for reliable iFrame compatibility.
+         */
+        copyWalletBtn.addEventListener('click', () => {
+            const address = btcWalletInput.value;
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = address;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                // Visual feedback on button
+                copyIcon.classList.add('hidden');
+                checkIcon.classList.remove('hidden');
+                copyWalletText.textContent = 'Copied!';
+                showToast('Wallet address copied');
+
+                setTimeout(() => {
+                    copyIcon.classList.remove('hidden');
+                    checkIcon.classList.add('hidden');
+                    copyWalletText.textContent = 'Copy Wallet Address';
+                }, 2000);
+            } catch (err) {
+                showToast('Unable to copy wallet address');
+            }
+        });
+
+        // Start countdown on load
+
+        loadPortfolioBalance();
+
+        startTimer();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallet Balance</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-account="wallet">
+  <header class="top-bar">
+    <a href="index.html" class="back-btn">← Back</a>
+    <h1 class="page-title">Wallet Balance</h1>
+  </header>
+
+  <section class="hero-card dark">
+    <p class="hero-label">Available Liquid Balance</p>
+    <div id="account-balance" class="hero-amount">1,000</div>
+  </section>
+
+  <section class="action-row">
+    <button class="btn btn-gold" onclick="openActionModal('deposit')">↓ Fund</button>
+    <button class="btn btn-dark" onclick="openActionModal('withdraw')">↑ Withdraw</button>
+  </section>
+
+  <h2 class="section-title">Wallet Details</h2>
+  <section class="info-card">
+    <div class="info-row">
+      <span class="muted">Account Type</span>
+      <span>Main Wallet</span>
+    </div>
+    <div class="info-row">
+      <span class="muted">Withdrawal Speed</span>
+      <span>Instant</span>
+    </div>
+  </section>
+
+  <h2 class="section-title">Recent Activity</h2>
+  <section id="tx-list" class="tx-list"></section>
+
+  <!-- Fund / Withdraw Modal -->
+  <div id="action-modal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-title">Fund Account</h3>
+        <button class="close-btn" onclick="closeActionModal()">&times;</button>
+      </div>
+      <form id="action-form">
+        <div class="input-group">
+          <label for="amount-input">Amount</label>
+          <input type="number" id="amount-input" step="0.01" placeholder="Enter amount" required />
+        </div>
+        <div class="input-group">
+          <label for="method-input">Payment Method</label>
+          <select id="method-input">
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Card">Debit / Credit Card</option>
+            <option value="Crypto">Crypto Wallet</option>
+          </select>
+        </div>
+        <p id="error-msg" class="error-msg"></p>
+        <button type="submit" id="modal-submit-btn" class="btn btn-gold" style="width:100%;">Confirm</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="auth-check.js"></script>
+  <script src="account.js"></script>
+
+</body>
+</html>
