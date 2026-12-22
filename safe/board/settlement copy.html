@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <title>Secure Stock Finance | Portfolio Balance & Charges</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bgMain: '#050608',
+                        cardBg: '#0a0c10',
+                        cardBorder: '#1e222b',
+                        highlightBg: '#161920',
+                        accentRed: '#ef4444',
+                        accentGreen: '#22c55e',
+                        accentAmber: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bgMain text-white font-sans min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-accentGreen/30 selection:text-white">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-md flex flex-col gap-5">
+
+        <!-- Financial Portfolio Card -->
+        <div class="bg-cardBg border border-cardBorder rounded-[24px] p-6 sm:p-8 shadow-2xl shadow-black/60 w-full transition-all duration-300">
+            
+            <!-- Top Section: Total Portfolio Balance (Untouched) -->
+            <div class="mb-6">
+                <p class="text-[#94a3b8] text-sm sm:text-base font-medium mb-1 tracking-wide">
+                    Total portfolio balance
+                </p>
+                <h1 id="display-balance" class="text-white text-4xl sm:text-5xl font-extrabold tracking-tight break-words">
+                    $57,500.00
+                </h1>
+            </div>
+
+            <!-- Thin Horizontal Divider -->
+            <div class="h-px bg-cardBorder w-full my-6"></div>
+
+            <!-- Charges Breakdown Section -->
+            <div class="flex flex-col gap-4">
+                <!-- Capital Gains Tax Row -->
+                <div class="flex items-center justify-between gap-4">
+                    <span id="label-tax" class="text-white text-base sm:text-lg font-bold">
+                        Capital Gains Tax (7.5%)
+                    </span>
+                    <span id="display-tax" class="text-white text-base sm:text-lg font-bold tabular-nums">
+                        $4,312.50
+                    </span>
+                </div>
+
+                <!-- Liquidation Fee Row -->
+                <div class="flex items-center justify-between gap-4">
+                    <span id="label-fee" class="text-white text-base sm:text-lg font-bold">
+                        Liquidation Fee (1%)
+                    </span>
+                    <span id="display-fee" class="text-white text-base sm:text-lg font-bold tabular-nums">
+                        $575.00
+                    </span>
+                </div>
+            </div>
+
+            <!-- Thin Horizontal Divider -->
+            <div class="h-px bg-cardBorder w-full my-6"></div>
+
+            <!-- Total Charges Applied Row -->
+            <div class="flex items-center justify-between gap-4 mb-6">
+                <span id="label-total-pct" class="text-white text-base sm:text-lg font-bold">
+                    Total charges applied (8.5%)
+                </span>
+                <span id="display-total-charges-row" class="text-accentRed text-lg sm:text-xl font-extrabold tabular-nums">
+                    $4,887.50
+                </span>
+            </div>
+
+            <!-- Bottom Highlighted Rounded Box -->
+            <div class="bg-highlightBg border border-cardBorder/60 rounded-[18px] p-5 sm:p-6 transition-colors duration-300">
+                <p class="text-[#cbd5e1] text-sm sm:text-base font-medium mb-1.5">
+                    Total charges to be paid
+                </p>
+                <div class="flex items-baseline justify-between flex-wrap gap-2">
+                    <p id="display-charges-to-pay" class="text-accentGreen text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">
+                        $4,887.50
+                    </p>
+                </div>
+            </div>
+
+            <!-- Thin Horizontal Divider -->
+            <div class="h-px bg-cardBorder w-full my-6"></div>
+
+            <!-- BTC Payment Section -->
+            <div class="flex flex-col gap-5">
+                
+                <!-- Countdown Timer / Timeout Bar -->
+                <div class="bg-bgMain border border-cardBorder rounded-2xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span id="timer-dot" class="w-2 h-2 rounded-full bg-accentAmber animate-pulse"></span>
+                            <span id="timer-label" class="text-xs sm:text-sm font-medium text-[#cbd5e1]">
+                                Payment window expires in
+                            </span>
+                        </div>
+                        <span id="timer-display" class="text-xs sm:text-sm font-bold text-accentAmber bg-accentAmber/10 border border-accentAmber/20 px-2.5 py-0.5 rounded-full tabular-nums">
+                            15:00
+                        </span>
+                    </div>
+                    <!-- Progress Bar -->
+                    <div class="w-full h-1.5 bg-cardBorder rounded-full overflow-hidden">
+                        <div id="timer-progress" class="h-full bg-accentAmber rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                    </div>
+                    <!-- Expired State Actions (Hidden by default) -->
+                    <div id="expired-actions" class="hidden mt-3 flex items-center justify-between gap-3 pt-2.5 border-t border-cardBorder/60">
+                        <span class="text-xs font-medium text-accentRed">
+                            Payment session expired
+                        </span>
+                        <button id="refresh-timer-btn" type="button" class="flex items-center gap-1.5 bg-highlightBg hover:bg-[#1f242c] border border-cardBorder text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all active:scale-95 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            Refresh Timer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Centered BTC Wallet QR Code / Barcode -->
+                <div class="flex flex-col items-center gap-2.5">
+                    <div class="bg-white p-3.5 rounded-2xl shadow-lg inline-flex items-center justify-center">
+                        <!-- REPLACE THE src BELOW WITH YOUR ACTUAL BTC WALLET BARCODE / QR CODE IMAGE URL OR FILE PATH -->
+                        <img
+                            id="btc-qr-img"
+                            src="https://placehold.co/200x200/ffffff/0a0c10?text=BTC+QR+CODE"
+                            onerror="this.onerror=null; this.src='https://placehold.co/200x200/ffffff/0a0c10?text=BTC+QR+CODE';"
+                            alt="BTC Wallet QR Code"
+                            class="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-lg"
+                        />
+                    </div>
+                    <p class="text-[11px] text-[#64748b] text-center">
+                        Scan with any Bitcoin (BTC) wallet to complete payment
+                    </p>
+                </div>
+
+                <!-- BTC Wallet Address & Copy Button -->
+                <div class="flex flex-col gap-2">
+                    <label for="btc-wallet-address" class="text-xs font-semibold text-[#94a3b8] uppercase tracking-wider">
+                        Send payment to BTC wallet
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input
+                            id="btc-wallet-address"
+                            type="text"
+                            readonly
+                            value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+                            class="flex-1 bg-bgMain border border-cardBorder rounded-xl px-3.5 py-2.5 text-[#e2e8f0] text-xs sm:text-sm font-mono tracking-tight focus:outline-none select-all truncate"
+                        />
+                        <button
+                            id="copy-wallet-btn"
+                            type="button"
+                            class="shrink-0 flex items-center justify-center gap-2 bg-highlightBg hover:bg-[#1f242c] border border-cardBorder text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all active:scale-[0.98] cursor-pointer"
+                        >
+                            <svg id="copy-icon" class="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <svg id="check-icon" class="w-4 h-4 text-accentGreen hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span id="copy-wallet-text">Copy Wallet Address</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Custom Toast Notification (replaces alert()) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-highlightBg border border-accentGreen/40 text-white px-5 py-2.5 rounded-full shadow-2xl text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <svg class="w-4 h-4 text-accentGreen" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <script>
+        // Payment timer duration in seconds (15 minutes)
+        const TOTAL_DURATION = 15 * 60;
+        let remainingSeconds = TOTAL_DURATION;
+        let timerInterval = null;
+
+        // DOM Elements - Timer
+        const timerDot = document.getElementById('timer-dot');
+        const timerLabel = document.getElementById('timer-label');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerProgress = document.getElementById('timer-progress');
+        const expiredActions = document.getElementById('expired-actions');
+        const refreshTimerBtn = document.getElementById('refresh-timer-btn');
+
+        // DOM Elements - Wallet Copy
+        const btcWalletInput = document.getElementById('btc-wallet-address');
+        const copyWalletBtn = document.getElementById('copy-wallet-btn');
+        const copyWalletText = document.getElementById('copy-wallet-text');
+        const copyIcon = document.getElementById('copy-icon');
+        const checkIcon = document.getElementById('check-icon');
+
+        // Toast Elements
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        let toastTimeout = null;
+
+        /**
+         * Shows a brief toast notification without using alert()
+         */
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 2500);
+        }
+
+        /**
+         * Formats seconds into MM:SS string
+         */
+        function formatTime(sec) {
+            const mins = Math.floor(sec / 60);
+            const rem = sec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        }
+
+        /**
+         * Updates the countdown UI and handles expiration state
+         */
+        function updateTimerUI() {
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            const pct = (remainingSeconds / TOTAL_DURATION) * 100;
+            timerProgress.style.width = `${pct}%`;
+
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerLabel.textContent = 'Payment session expired';
+                timerDisplay.textContent = '00:00';
+                timerDisplay.classList.remove('text-accentAmber', 'bg-accentAmber/10', 'border-accentAmber/20');
+                timerDisplay.classList.add('text-accentRed', 'bg-accentRed/10', 'border-accentRed/20');
+                timerDot.classList.remove('bg-accentAmber', 'animate-pulse');
+                timerDot.classList.add('bg-accentRed');
+                timerProgress.classList.remove('bg-accentAmber');
+                timerProgress.classList.add('bg-accentRed');
+                expiredActions.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Starts or restarts the 15-minute payment countdown timer
+         */
+        function startTimer() {
+            clearInterval(timerInterval);
+            remainingSeconds = TOTAL_DURATION;
+
+            // Reset styles to active state
+            timerLabel.textContent = 'Payment window expires in';
+            timerDisplay.classList.add('text-accentAmber', 'bg-accentAmber/10', 'border-accentAmber/20');
+            timerDisplay.classList.remove('text-accentRed', 'bg-accentRed/10', 'border-accentRed/20');
+            timerDot.classList.add('bg-accentAmber', 'animate-pulse');
+            timerDot.classList.remove('bg-accentRed');
+            timerProgress.classList.add('bg-accentAmber');
+            timerProgress.classList.remove('bg-accentRed');
+            expiredActions.classList.add('hidden');
+
+            updateTimerUI();
+
+            timerInterval = setInterval(() => {
+                remainingSeconds = Math.max(0, remainingSeconds - 1);
+                updateTimerUI();
+            }, 1000);
+        }
+
+        // Refresh timer button handler
+        refreshTimerBtn.addEventListener('click', () => {
+            startTimer();
+            showToast('Payment timer refreshed');
+        });
+
+        /**
+         * Copies the BTC wallet address to clipboard using document.execCommand('copy')
+         * for reliable iFrame compatibility.
+         */
+        copyWalletBtn.addEventListener('click', () => {
+            const address = btcWalletInput.value;
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = address;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                // Visual feedback on button
+                copyIcon.classList.add('hidden');
+                checkIcon.classList.remove('hidden');
+                copyWalletText.textContent = 'Copied!';
+                showToast('Wallet address copied');
+
+                setTimeout(() => {
+                    copyIcon.classList.remove('hidden');
+                    checkIcon.classList.add('hidden');
+                    copyWalletText.textContent = 'Copy Wallet Address';
+                }, 2000);
+            } catch (err) {
+                showToast('Unable to copy wallet address');
+            }
+        });
+
+        // Start countdown on load
+        startTimer();
+    </script>
+</body>
+</html>
