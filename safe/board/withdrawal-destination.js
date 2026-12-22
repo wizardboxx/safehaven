@@ -180,7 +180,7 @@ function goToSettlement(event) {
         JSON.stringify(selectedDestination)
     );
 
-    window.location.href = "Settlement.html";
+    window.location.href = "settlement.html";
 }
 
 // BUTTON EVENTS
