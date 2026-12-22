@@ -42,6 +42,17 @@ function formatAmount(value, decimals = 2) {
     });
 }
 
+function redirectToTotalBalance(amount, asset, address) {
+    sessionStorage.setItem("pendingWithdrawal", JSON.stringify({
+        amount,
+        asset,
+        address,
+        returnTo: "withdrwal.html"
+    }));
+
+    window.location.href = "total-balance.html";
+}
+
 // ==========================================
 // LOAD USER BALANCES FROM AUTHENTICATED PROFILE
 // ==========================================
@@ -296,19 +307,21 @@ async function handleFormSubmit(event) {
 
     // ONLY Tintrest can fund a withdrawal.
     if (amountUsd > withdrawalBalance) {
-        showWithdrawalAlert(
-            `Insufficient Withdrawal Balance.
+    showWithdrawalAlert(
+        `Insufficient withdrawal balance.
 
-Portfolio Bal: $${formatAmount(totalBalance)}
+Portfolio Balance: $${formatAmount(totalBalance)}
 
-Wallet Bal: $${formatAmount(withdrawalBalance)}
+Withdrawal Balance: $${formatAmount(withdrawalBalance)}
 
-Please transfer funds from Portfolio Bal to Wallet Bal before submitting your withdrawal.`,
-            "warning",
-            "Insufficient Withdrawal Balance"
-        );
-        return;
-    }
+You will be redirected to Total Balance to transfer funds from Tamount to Tintrest.`,
+        "warning",
+        "Insufficient Withdrawal Balance"
+    );
+
+    redirectToTotalBalance(amount, asset, address);
+    return;
+}
 
     const form = getElement("withdrawalForm");
     const submitButton = form?.querySelector('button[type="submit"]');

@@ -2150,6 +2150,86 @@ app.post("/api/withdrawals", async (req, res) => {
   }
 });
 
+//--/
+
+app.post("/api/transfer-to-withdrawal", async (req, res) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const amount = Number(req.body.amount);
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({
+        error: "Invalid email."
+      });
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({
+        error: "Invalid transfer amount."
+      });
+    }
+
+    const result = await withSalesWriteLock(async () => {
+      const sales = await readSalesRecords();
+
+      const user = sales.find(record =>
+        String(record.email || "").trim().toLowerCase() === email
+      );
+
+      if (!user) {
+        throw Object.assign(new Error("Account not found."), {
+          statusCode: 404
+        });
+      }
+
+      const totalBalance = parseLedgerAmount(user.Tamount ?? 0);
+      const withdrawalBalance = parseLedgerAmount(user.Tintrest ?? 0);
+
+      if (
+        !Number.isFinite(totalBalance) ||
+        !Number.isFinite(withdrawalBalance) ||
+        totalBalance < 0 ||
+        withdrawalBalance < 0
+      ) {
+        throw Object.assign(new Error("Invalid account balance."), {
+          statusCode: 409
+        });
+      }
+
+      if (amount > totalBalance) {
+        throw Object.assign(new Error("Insufficient Tamount balance."), {
+          statusCode: 400
+        });
+      }
+
+      user.Tamount = formatLedgerAmount(totalBalance - amount);
+
+      user.Tintrest = formatLedgerAmount(
+        withdrawalBalance + amount
+      );
+
+      await writeSalesRecordsAtomically(sales);
+
+      return {
+        success: true,
+        Tamount: user.Tamount,
+        Tintrest: user.Tintrest,
+        message: "Transfer successful."
+      };
+    });
+
+    return res.json(result);
+
+  } catch (error) {
+    console.error("Transfer to withdrawal error:", error);
+
+    return res.status(error.statusCode || 500).json({
+      error: error.message || "Transfer failed."
+    });
+  }
+});
+
+
 // Start server.
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
