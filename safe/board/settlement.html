@@ -349,50 +349,77 @@
 
         
 
+
 async function loadPortfolioBalance() {
+
     try {
+
+        // 1. Wait for authentication to finish.
         const user = await window.authReady;
 
         if (!user) {
             throw new Error("User authentication failed.");
         }
 
+        // 2. Read all three account balances.
         const invest = parseBalance(user.Tinvest);
         const amount = parseBalance(user.Tamount);
         const interest = parseBalance(user.Tintrest);
 
+        // 3. Calculate total portfolio.
         const totalPortfolio = invest + amount + interest;
 
+        // 4. Calculate settlement charges.
         const tax = totalPortfolio * TAX_RATE;
+
         const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
+
         const totalCharges = tax + liquidityFee;
 
-        console.log("SETTLEMENT VALUES:", {
-            invest,
-            amount,
-            interest,
-            totalPortfolio,
-            tax,
-            liquidityFee,
-            totalCharges
-        });
-
+        // 5. Display portfolio balance.
         displayBalance.textContent = formatUSD(totalPortfolio);
+
+        // 6. Display estimated tax.
         displayTax.textContent = formatUSD(tax);
+
+        // 7. Display liquidity fee.
         displayFee.textContent = formatUSD(liquidityFee);
+
+        // 8. Display total settlement charges.
         displayTotalRow.textContent = formatUSD(totalCharges);
+
         displayCharges.textContent = formatUSD(totalCharges);
 
+        // 9. Log actual calculation for debugging.
+        console.log("SETTLEMENT VALUES:", {
+            email: user.email,
+            Tinvest: invest,
+            Tamount: amount,
+            Tintrest: interest,
+            totalPortfolio: totalPortfolio,
+            estimatedTax: tax,
+            estimatedLiquidityFee: liquidityFee,
+            estimatedTotal: totalCharges
+        });
+
     } catch (error) {
+
         console.error("Portfolio loading error:", error);
 
         displayBalance.textContent = "Unavailable";
+
         displayTax.textContent = "--";
+
         displayFee.textContent = "--";
+
         displayTotalRow.textContent = "--";
+
         displayCharges.textContent = "--";
+
     }
+
 }
+
 
 
 
