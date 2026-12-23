@@ -8,9 +8,9 @@
     "country": "Norway",
     "address": "22 drive A",
     "orderId": "ORD-4958390574415",
-    "Tamount": "490",
-    "Tinvest": "4,510",
-    "Tintrest": "1,000",
+    "Tamount": "470",
+    "Tinvest": "4,500",
+    "Tintrest": "1,030",
     "date": "8/16/2026",
     "time": "10:13 AM",
     "timestamp": "8/16/2026, 10:13:05 AM",
@@ -95,7 +95,10 @@
           "amount": 10,
           "apy": 5.2,
           "startDate": "2026-12-20T10:07:11.396Z",
-          "status": "active"
+          "status": "completed",
+          "endDate": "2026-12-23T17:41:16.083Z",
+          "rewardPaid": 0,
+          "totalReturned": 10
         }
       ],
       "history": [
@@ -105,6 +108,16 @@
           "plan": "Ethereum 2.0",
           "amount": "10",
           "date": "2026-12-20T10:07:11.396Z",
+          "status": "Completed"
+        },
+        {
+          "stakeId": "STK-1797761231396-5306",
+          "type": "Unstake",
+          "plan": "Ethereum 2.0",
+          "principal": "10",
+          "reward": "0",
+          "amount": "10",
+          "date": "2026-12-23T17:41:16.083Z",
           "status": "Completed"
         }
       ]
@@ -124,9 +137,9 @@
     "country": "United State",
     "address": "Nashville, Tennesse",
     "orderId": "ORD-4958390574415",
-    "Tamount": "2,328,760.30",
-    "Tinvest": "575,000",
-    "Tintrest": "1,903,760.03",
+    "Tamount": "1,004,051.05",
+    "Tinvest": "1,870,936.86",
+    "Tintrest": "1,932,520.33",
     "date": "8/16/2026",
     "time": "10:13 AM",
     "timestamp": "8/16/2026, 10:13:05 AM",
@@ -165,6 +178,46 @@
         "side": "BUY",
         "shares": 115.04453867,
         "price": 304.23
+      },
+      {
+        "orderId": "STK-1798005209372-531",
+        "date": "Dec 23, 2026",
+        "time": "05:53 AM",
+        "type": "Stock Sale",
+        "method": "Stock Market · TSLA",
+        "amount": "4,051.05",
+        "status": "Completed",
+        "ticker": "TSLA",
+        "side": "SELL",
+        "shares": 10.33009486,
+        "price": 392.16,
+        "costBasis": "4,063.14"
+      },
+      {
+        "orderId": "STK-1798005252969-970",
+        "date": "Dec 23, 2026",
+        "time": "05:54 AM",
+        "type": "Stock Purchase",
+        "method": "Stock Market · NVDA",
+        "amount": "300,000",
+        "status": "Completed",
+        "ticker": "NVDA",
+        "side": "BUY",
+        "shares": 2223.37508338,
+        "price": 134.93
+      },
+      {
+        "orderId": "STK-1798005615422-16",
+        "date": "Dec 23, 2026",
+        "time": "06:00 AM",
+        "type": "Stock Purchase",
+        "method": "Stock Market · KO",
+        "amount": "1,000,000",
+        "status": "Completed",
+        "ticker": "KO",
+        "side": "BUY",
+        "shares": 10720.41166381,
+        "price": 93.28
       }
     ],
     "investmentPortfolio": {
@@ -172,9 +225,9 @@
         {
           "ticker": "TSLA",
           "name": "Tesla, Inc.",
-          "shares": 101.69577708,
+          "shares": 91.36568222,
           "avgBuyPrice": 393.33000001,
-          "currentPrice": 393.33,
+          "currentPrice": 392.16,
           "lastBuyDate": "2026-12-19"
         },
         {
@@ -184,6 +237,22 @@
           "avgBuyPrice": 304.23,
           "currentPrice": 304.23,
           "lastBuyDate": "2026-12-19"
+        },
+        {
+          "ticker": "NVDA",
+          "name": "NVIDIA Corporation",
+          "shares": 2223.37508338,
+          "avgBuyPrice": 134.93,
+          "currentPrice": 134.93,
+          "lastBuyDate": "2026-12-23"
+        },
+        {
+          "ticker": "KO",
+          "name": "Coca-Cola Co.",
+          "shares": 10720.41166381,
+          "avgBuyPrice": 93.28,
+          "currentPrice": 93.28,
+          "lastBuyDate": "2026-12-23"
         }
       ],
       "currency": "USD"
@@ -256,13 +325,13 @@
     "name": "Matthew Jette",
     "email": "jettecoin1984@gmail.com",
     "phone": "4133892479",
-    "password": "Android84!",
+    "password": "Orangejuice84!",
     "country": "United States of America",
     "address": "64 Crest Rd Monson MA 01057",
     "orderId": "ORD-1559201453429",
-    "Tamount": "57,500",
+    "Tamount": "57,300",
     "Tinvest": "0",
-    "Tintrest": "0",
+    "Tintrest": "200",
     "date": "12/18/2026",
     "time": "05:37 PM",
     "timestamp": "12/18/2026, 5:37:55 PM",

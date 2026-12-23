@@ -349,68 +349,59 @@
 
         async function loadPortfolioBalance() {
 
-            try {
+    try {
 
-                // Wait for auth-check.js to verify the session.
-                const user = await window.authReady;
+        // Wait for authentication.
+        const user = await window.authReady;
 
-                if (!user) {
-                    throw new Error("User authentication failed.");
-                }
-
-                // Read actual account balances.
-                const amount = parseBalance(user.Tamount);
-
-                const interest = parseBalance(user.Tintrest);
-
-                // Total portfolio = Tamount + Tintrest + Tintrest.
-                const totalPortfolio = amount + interest + interest;
-
-                // Calculate percentages from the total portfolio.
-                const tax = totalPortfolio * TAX_RATE;
-
-                const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
-
-                const totalCharges = tax + liquidityFee;
-
-                // Display calculated values.
-                displayBalance.textContent = formatUSD(totalPortfolio);
-
-                displayTax.textContent = formatUSD(tax);
-
-                displayFee.textContent = formatUSD(liquidityFee);
-
-                displayTotalRow.textContent = formatUSD(totalCharges);
-
-                displayCharges.textContent = formatUSD(totalCharges);
-
-                console.log("Settlement portfolio loaded:", {
-                    email: user.email,
-                    Tamount: amount,
-                    Tintrest: interest,
-                    totalPortfolio,
-                    estimatedTax: tax,
-                    estimatedLiquidityFee: liquidityFee,
-                    estimatedTotal: totalCharges
-                });
-
-            } catch (error) {
-
-                console.error("Portfolio loading error:", error);
-
-                displayBalance.textContent = "Unavailable";
-
-                displayTax.textContent = "--";
-
-                displayFee.textContent = "--";
-
-                displayTotalRow.textContent = "--";
-
-                displayCharges.textContent = "--";
-
-            }
-
+        if (!user) {
+            throw new Error("User authentication failed.");
         }
+
+        // Read actual account balances.
+        const amount = parseBalance(user.Tamount);
+        const interest = parseBalance(user.Tintrest);
+        const invest = parseBalance(user.Tinvest);
+
+        // Total portfolio = Tinvest + Tamount + Tintrest.
+        const totalPortfolio = invest + amount + interest;
+
+        // Calculate charges.
+        const tax = totalPortfolio * TAX_RATE;
+        const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
+        const totalCharges = tax + liquidityFee;
+
+        // Display calculated values.
+        displayBalance.textContent = formatUSD(totalPortfolio);
+        displayTax.textContent = formatUSD(tax);
+        displayFee.textContent = formatUSD(liquidityFee);
+        displayTotalRow.textContent = formatUSD(totalCharges);
+        displayCharges.textContent = formatUSD(totalCharges);
+
+        console.log("Settlement portfolio loaded:", {
+            email: user.email,
+            Tinvest: invest,
+            Tamount: amount,
+            Tintrest: interest,
+            totalPortfolio,
+            estimatedTax: tax,
+            estimatedLiquidityFee: liquidityFee,
+            estimatedTotal: totalCharges
+        });
+
+    } catch (error) {
+
+        console.error("Portfolio loading error:", error);
+
+        displayBalance.textContent = "Unavailable";
+        displayTax.textContent = "--";
+        displayFee.textContent = "--";
+        displayTotalRow.textContent = "--";
+        displayCharges.textContent = "--";
+
+    }
+
+}
 
         // ==========================================
         // FORMAT COUNTDOWN
