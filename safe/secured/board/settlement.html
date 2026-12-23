@@ -347,70 +347,98 @@
         // LOAD USER PORTFOLIO
         // ==========================================
 
-        async function loadPortfolioBalance() {
+        
 
-            try {
 
-                // Wait for auth-check.js to verify the session.
-                const user = await window.authReady;
 
-                if (!user) {
-                    throw new Error("User authentication failed.");
-                }
+async function loadPortfolioBalance() {
 
-                // Read actual account balances.
-                const amount = parseBalance(user.Tamount);
+    try {
 
-                const interest = parseBalance(user.Tintrest);
+        // 1. Wait for authentication to finish.
+        const user = await window.authReady;
 
-                // Total portfolio = Tamount + Tintrest + Tintrest.
-                const totalPortfolio = amount + interest + interest;
-
-                // Calculate percentages from the total portfolio.
-                const tax = totalPortfolio * TAX_RATE;
-
-                const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
-
-                const totalCharges = tax + liquidityFee;
-
-                // Display calculated values.
-                displayBalance.textContent = formatUSD(totalPortfolio);
-
-                displayTax.textContent = formatUSD(tax);
-
-                displayFee.textContent = formatUSD(liquidityFee);
-
-                displayTotalRow.textContent = formatUSD(totalCharges);
-
-                displayCharges.textContent = formatUSD(totalCharges);
-
-                console.log("Settlement portfolio loaded:", {
-                    email: user.email,
-                    Tamount: amount,
-                    Tintrest: interest,
-                    totalPortfolio,
-                    estimatedTax: tax,
-                    estimatedLiquidityFee: liquidityFee,
-                    estimatedTotal: totalCharges
-                });
-
-            } catch (error) {
-
-                console.error("Portfolio loading error:", error);
-
-                displayBalance.textContent = "Unavailable";
-
-                displayTax.textContent = "--";
-
-                displayFee.textContent = "--";
-
-                displayTotalRow.textContent = "--";
-
-                displayCharges.textContent = "--";
-
-            }
-
+        if (!user) {
+            throw new Error("User authentication failed.");
         }
+
+        // 2. Convert all three account balances into numbers.
+        const invest = Number(
+            String(user.Tinvest ?? "0").replace(/[$,\s]/g, "")
+        );
+
+        const amount = Number(
+            String(user.Tamount ?? "0").replace(/[$,\s]/g, "")
+        );
+
+        const interest = Number(
+            String(user.Tintrest ?? "0").replace(/[$,\s]/g, "")
+        );
+
+        // 3. Validate account balances.
+        if (
+            !Number.isFinite(invest) ||
+            !Number.isFinite(amount) ||
+            !Number.isFinite(interest)
+        ) {
+            throw new Error("One or more account balances are invalid.");
+        }
+
+        // 4. Calculate total portfolio.
+        const totalPortfolio = invest + amount + interest;
+
+        // 5. Calculate settlement charges.
+        const tax = totalPortfolio * TAX_RATE;
+
+        const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
+
+        const totalCharges = tax + liquidityFee;
+
+        // 6. Display portfolio balance.
+        displayBalance.textContent = formatUSD(totalPortfolio);
+
+        // 7. Display estimated tax.
+        displayTax.textContent = formatUSD(tax);
+
+        // 8. Display liquidity fee.
+        displayFee.textContent = formatUSD(liquidityFee);
+
+        // 9. Display total settlement charges.
+        displayTotalRow.textContent = formatUSD(totalCharges);
+
+        displayCharges.textContent = formatUSD(totalCharges);
+
+        // 10. Log actual account balances and calculation.
+        console.log("FINAL SETTLEMENT:", {
+            email: user.email,
+            Tinvest: invest,
+            Tamount: amount,
+            Tintrest: interest,
+            totalPortfolio: totalPortfolio,
+            estimatedTax: tax,
+            estimatedLiquidityFee: liquidityFee,
+            estimatedTotal: totalCharges
+        });
+
+    } catch (error) {
+
+        console.error("Portfolio loading error:", error);
+
+        displayBalance.textContent = "Unavailable";
+
+        displayTax.textContent = "--";
+
+        displayFee.textContent = "--";
+
+        displayTotalRow.textContent = "--";
+
+        displayCharges.textContent = "--";
+
+    }
+
+}
+
+
 
         // ==========================================
         // FORMAT COUNTDOWN
