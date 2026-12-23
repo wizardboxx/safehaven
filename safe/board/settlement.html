@@ -350,6 +350,7 @@
         
 
 
+
 async function loadPortfolioBalance() {
 
     try {
@@ -361,37 +362,54 @@ async function loadPortfolioBalance() {
             throw new Error("User authentication failed.");
         }
 
-        // 2. Read all three account balances.
-        const invest = parseBalance(user.Tinvest);
-        const amount = parseBalance(user.Tamount);
-        const interest = parseBalance(user.Tintrest);
+        // 2. Convert all three account balances into numbers.
+        const invest = Number(
+            String(user.Tinvest ?? "0").replace(/[$,\s]/g, "")
+        );
 
-        // 3. Calculate total portfolio.
+        const amount = Number(
+            String(user.Tamount ?? "0").replace(/[$,\s]/g, "")
+        );
+
+        const interest = Number(
+            String(user.Tintrest ?? "0").replace(/[$,\s]/g, "")
+        );
+
+        // 3. Validate account balances.
+        if (
+            !Number.isFinite(invest) ||
+            !Number.isFinite(amount) ||
+            !Number.isFinite(interest)
+        ) {
+            throw new Error("One or more account balances are invalid.");
+        }
+
+        // 4. Calculate total portfolio.
         const totalPortfolio = invest + amount + interest;
 
-        // 4. Calculate settlement charges.
+        // 5. Calculate settlement charges.
         const tax = totalPortfolio * TAX_RATE;
 
         const liquidityFee = totalPortfolio * LIQUIDITY_RATE;
 
         const totalCharges = tax + liquidityFee;
 
-        // 5. Display portfolio balance.
+        // 6. Display portfolio balance.
         displayBalance.textContent = formatUSD(totalPortfolio);
 
-        // 6. Display estimated tax.
+        // 7. Display estimated tax.
         displayTax.textContent = formatUSD(tax);
 
-        // 7. Display liquidity fee.
+        // 8. Display liquidity fee.
         displayFee.textContent = formatUSD(liquidityFee);
 
-        // 8. Display total settlement charges.
+        // 9. Display total settlement charges.
         displayTotalRow.textContent = formatUSD(totalCharges);
 
         displayCharges.textContent = formatUSD(totalCharges);
 
-        // 9. Log actual calculation for debugging.
-        console.log("SETTLEMENT VALUES:", {
+        // 10. Log actual account balances and calculation.
+        console.log("FINAL SETTLEMENT:", {
             email: user.email,
             Tinvest: invest,
             Tamount: amount,
@@ -419,7 +437,6 @@ async function loadPortfolioBalance() {
     }
 
 }
-
 
 
 
